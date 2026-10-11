@@ -157,6 +157,7 @@ exports.Prisma.ProjectScalarFieldEnum = {
   icons: 'icons',
   domains: 'domains',
   design: 'design',
+  connections: 'connections',
   features: 'features',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt',

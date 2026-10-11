@@ -8173,6 +8173,7 @@ export namespace Prisma {
     icons: number
     domains: number
     design: number
+    connections: number
     features: number
     createdAt: number
     updatedAt: number
@@ -8216,6 +8217,7 @@ export namespace Prisma {
     icons?: true
     domains?: true
     design?: true
+    connections?: true
     features?: true
     createdAt?: true
     updatedAt?: true
@@ -8306,6 +8308,7 @@ export namespace Prisma {
     icons: JsonValue | null
     domains: JsonValue | null
     design: JsonValue | null
+    connections: JsonValue | null
     features: JsonValue | null
     createdAt: Date | null
     updatedAt: Date | null
@@ -8340,6 +8343,7 @@ export namespace Prisma {
     icons?: boolean
     domains?: boolean
     design?: boolean
+    connections?: boolean
     features?: boolean
     createdAt?: boolean
     updatedAt?: boolean
@@ -8383,6 +8387,7 @@ export namespace Prisma {
     icons?: boolean
     domains?: boolean
     design?: boolean
+    connections?: boolean
     features?: boolean
     createdAt?: boolean
     updatedAt?: boolean
@@ -8400,6 +8405,7 @@ export namespace Prisma {
     icons?: boolean
     domains?: boolean
     design?: boolean
+    connections?: boolean
     features?: boolean
     createdAt?: boolean
     updatedAt?: boolean
@@ -8417,6 +8423,7 @@ export namespace Prisma {
     icons?: boolean
     domains?: boolean
     design?: boolean
+    connections?: boolean
     features?: boolean
     createdAt?: boolean
     updatedAt?: boolean
@@ -8425,7 +8432,7 @@ export namespace Prisma {
     type?: boolean
   }
 
-  export type ProjectOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "name" | "url" | "tier" | "modules" | "icons" | "domains" | "design" | "features" | "createdAt" | "updatedAt" | "ownerAccountId" | "status" | "type", ExtArgs["result"]["project"]>
+  export type ProjectOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "name" | "url" | "tier" | "modules" | "icons" | "domains" | "design" | "connections" | "features" | "createdAt" | "updatedAt" | "ownerAccountId" | "status" | "type", ExtArgs["result"]["project"]>
   export type ProjectInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     roles?: boolean | Project$rolesArgs<ExtArgs>
     domainEntries?: boolean | Project$domainEntriesArgs<ExtArgs>
@@ -8495,6 +8502,7 @@ export namespace Prisma {
       icons: Prisma.JsonValue | null
       domains: Prisma.JsonValue | null
       design: Prisma.JsonValue | null
+      connections: Prisma.JsonValue | null
       features: Prisma.JsonValue | null
       createdAt: Date | null
       updatedAt: Date | null
@@ -8957,6 +8965,7 @@ export namespace Prisma {
     readonly icons: FieldRef<"Project", 'Json'>
     readonly domains: FieldRef<"Project", 'Json'>
     readonly design: FieldRef<"Project", 'Json'>
+    readonly connections: FieldRef<"Project", 'Json'>
     readonly features: FieldRef<"Project", 'Json'>
     readonly createdAt: FieldRef<"Project", 'DateTime'>
     readonly updatedAt: FieldRef<"Project", 'DateTime'>
@@ -48851,6 +48860,7 @@ export namespace Prisma {
     icons: 'icons',
     domains: 'domains',
     design: 'design',
+    connections: 'connections',
     features: 'features',
     createdAt: 'createdAt',
     updatedAt: 'updatedAt',
@@ -49712,6 +49722,7 @@ export namespace Prisma {
     icons?: JsonNullableFilter<"Project">
     domains?: JsonNullableFilter<"Project">
     design?: JsonNullableFilter<"Project">
+    connections?: JsonNullableFilter<"Project">
     features?: JsonNullableFilter<"Project">
     createdAt?: DateTimeNullableFilter<"Project"> | Date | string | null
     updatedAt?: DateTimeNullableFilter<"Project"> | Date | string | null
@@ -49754,6 +49765,7 @@ export namespace Prisma {
     icons?: SortOrderInput | SortOrder
     domains?: SortOrderInput | SortOrder
     design?: SortOrderInput | SortOrder
+    connections?: SortOrderInput | SortOrder
     features?: SortOrderInput | SortOrder
     createdAt?: SortOrderInput | SortOrder
     updatedAt?: SortOrderInput | SortOrder
@@ -49799,6 +49811,7 @@ export namespace Prisma {
     icons?: JsonNullableFilter<"Project">
     domains?: JsonNullableFilter<"Project">
     design?: JsonNullableFilter<"Project">
+    connections?: JsonNullableFilter<"Project">
     features?: JsonNullableFilter<"Project">
     createdAt?: DateTimeNullableFilter<"Project"> | Date | string | null
     updatedAt?: DateTimeNullableFilter<"Project"> | Date | string | null
@@ -49841,6 +49854,7 @@ export namespace Prisma {
     icons?: SortOrderInput | SortOrder
     domains?: SortOrderInput | SortOrder
     design?: SortOrderInput | SortOrder
+    connections?: SortOrderInput | SortOrder
     features?: SortOrderInput | SortOrder
     createdAt?: SortOrderInput | SortOrder
     updatedAt?: SortOrderInput | SortOrder
@@ -49864,6 +49878,7 @@ export namespace Prisma {
     icons?: JsonNullableWithAggregatesFilter<"Project">
     domains?: JsonNullableWithAggregatesFilter<"Project">
     design?: JsonNullableWithAggregatesFilter<"Project">
+    connections?: JsonNullableWithAggregatesFilter<"Project">
     features?: JsonNullableWithAggregatesFilter<"Project">
     createdAt?: DateTimeNullableWithAggregatesFilter<"Project"> | Date | string | null
     updatedAt?: DateTimeNullableWithAggregatesFilter<"Project"> | Date | string | null
@@ -52679,6 +52694,7 @@ export namespace Prisma {
     icons?: NullableJsonNullValueInput | InputJsonValue
     domains?: NullableJsonNullValueInput | InputJsonValue
     design?: NullableJsonNullValueInput | InputJsonValue
+    connections?: NullableJsonNullValueInput | InputJsonValue
     features?: NullableJsonNullValueInput | InputJsonValue
     createdAt?: Date | string | null
     updatedAt?: Date | string | null
@@ -52721,6 +52737,7 @@ export namespace Prisma {
     icons?: NullableJsonNullValueInput | InputJsonValue
     domains?: NullableJsonNullValueInput | InputJsonValue
     design?: NullableJsonNullValueInput | InputJsonValue
+    connections?: NullableJsonNullValueInput | InputJsonValue
     features?: NullableJsonNullValueInput | InputJsonValue
     createdAt?: Date | string | null
     updatedAt?: Date | string | null
@@ -52763,6 +52780,7 @@ export namespace Prisma {
     icons?: NullableJsonNullValueInput | InputJsonValue
     domains?: NullableJsonNullValueInput | InputJsonValue
     design?: NullableJsonNullValueInput | InputJsonValue
+    connections?: NullableJsonNullValueInput | InputJsonValue
     features?: NullableJsonNullValueInput | InputJsonValue
     createdAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     updatedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -52805,6 +52823,7 @@ export namespace Prisma {
     icons?: NullableJsonNullValueInput | InputJsonValue
     domains?: NullableJsonNullValueInput | InputJsonValue
     design?: NullableJsonNullValueInput | InputJsonValue
+    connections?: NullableJsonNullValueInput | InputJsonValue
     features?: NullableJsonNullValueInput | InputJsonValue
     createdAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     updatedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -52847,6 +52866,7 @@ export namespace Prisma {
     icons?: NullableJsonNullValueInput | InputJsonValue
     domains?: NullableJsonNullValueInput | InputJsonValue
     design?: NullableJsonNullValueInput | InputJsonValue
+    connections?: NullableJsonNullValueInput | InputJsonValue
     features?: NullableJsonNullValueInput | InputJsonValue
     createdAt?: Date | string | null
     updatedAt?: Date | string | null
@@ -52864,6 +52884,7 @@ export namespace Prisma {
     icons?: NullableJsonNullValueInput | InputJsonValue
     domains?: NullableJsonNullValueInput | InputJsonValue
     design?: NullableJsonNullValueInput | InputJsonValue
+    connections?: NullableJsonNullValueInput | InputJsonValue
     features?: NullableJsonNullValueInput | InputJsonValue
     createdAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     updatedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -52881,6 +52902,7 @@ export namespace Prisma {
     icons?: NullableJsonNullValueInput | InputJsonValue
     domains?: NullableJsonNullValueInput | InputJsonValue
     design?: NullableJsonNullValueInput | InputJsonValue
+    connections?: NullableJsonNullValueInput | InputJsonValue
     features?: NullableJsonNullValueInput | InputJsonValue
     createdAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     updatedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -56282,6 +56304,7 @@ export namespace Prisma {
     icons?: SortOrder
     domains?: SortOrder
     design?: SortOrder
+    connections?: SortOrder
     features?: SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
@@ -60037,6 +60060,7 @@ export namespace Prisma {
     icons?: NullableJsonNullValueInput | InputJsonValue
     domains?: NullableJsonNullValueInput | InputJsonValue
     design?: NullableJsonNullValueInput | InputJsonValue
+    connections?: NullableJsonNullValueInput | InputJsonValue
     features?: NullableJsonNullValueInput | InputJsonValue
     createdAt?: Date | string | null
     updatedAt?: Date | string | null
@@ -60078,6 +60102,7 @@ export namespace Prisma {
     icons?: NullableJsonNullValueInput | InputJsonValue
     domains?: NullableJsonNullValueInput | InputJsonValue
     design?: NullableJsonNullValueInput | InputJsonValue
+    connections?: NullableJsonNullValueInput | InputJsonValue
     features?: NullableJsonNullValueInput | InputJsonValue
     createdAt?: Date | string | null
     updatedAt?: Date | string | null
@@ -60161,6 +60186,7 @@ export namespace Prisma {
     icons?: NullableJsonNullValueInput | InputJsonValue
     domains?: NullableJsonNullValueInput | InputJsonValue
     design?: NullableJsonNullValueInput | InputJsonValue
+    connections?: NullableJsonNullValueInput | InputJsonValue
     features?: NullableJsonNullValueInput | InputJsonValue
     createdAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     updatedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -60202,6 +60228,7 @@ export namespace Prisma {
     icons?: NullableJsonNullValueInput | InputJsonValue
     domains?: NullableJsonNullValueInput | InputJsonValue
     design?: NullableJsonNullValueInput | InputJsonValue
+    connections?: NullableJsonNullValueInput | InputJsonValue
     features?: NullableJsonNullValueInput | InputJsonValue
     createdAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     updatedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -60271,6 +60298,7 @@ export namespace Prisma {
     icons?: NullableJsonNullValueInput | InputJsonValue
     domains?: NullableJsonNullValueInput | InputJsonValue
     design?: NullableJsonNullValueInput | InputJsonValue
+    connections?: NullableJsonNullValueInput | InputJsonValue
     features?: NullableJsonNullValueInput | InputJsonValue
     createdAt?: Date | string | null
     updatedAt?: Date | string | null
@@ -60312,6 +60340,7 @@ export namespace Prisma {
     icons?: NullableJsonNullValueInput | InputJsonValue
     domains?: NullableJsonNullValueInput | InputJsonValue
     design?: NullableJsonNullValueInput | InputJsonValue
+    connections?: NullableJsonNullValueInput | InputJsonValue
     features?: NullableJsonNullValueInput | InputJsonValue
     createdAt?: Date | string | null
     updatedAt?: Date | string | null
@@ -60398,6 +60427,7 @@ export namespace Prisma {
     icons?: NullableJsonNullValueInput | InputJsonValue
     domains?: NullableJsonNullValueInput | InputJsonValue
     design?: NullableJsonNullValueInput | InputJsonValue
+    connections?: NullableJsonNullValueInput | InputJsonValue
     features?: NullableJsonNullValueInput | InputJsonValue
     createdAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     updatedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -60439,6 +60469,7 @@ export namespace Prisma {
     icons?: NullableJsonNullValueInput | InputJsonValue
     domains?: NullableJsonNullValueInput | InputJsonValue
     design?: NullableJsonNullValueInput | InputJsonValue
+    connections?: NullableJsonNullValueInput | InputJsonValue
     features?: NullableJsonNullValueInput | InputJsonValue
     createdAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     updatedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -60515,6 +60546,7 @@ export namespace Prisma {
     icons?: NullableJsonNullValueInput | InputJsonValue
     domains?: NullableJsonNullValueInput | InputJsonValue
     design?: NullableJsonNullValueInput | InputJsonValue
+    connections?: NullableJsonNullValueInput | InputJsonValue
     features?: NullableJsonNullValueInput | InputJsonValue
     createdAt?: Date | string | null
     updatedAt?: Date | string | null
@@ -60556,6 +60588,7 @@ export namespace Prisma {
     icons?: NullableJsonNullValueInput | InputJsonValue
     domains?: NullableJsonNullValueInput | InputJsonValue
     design?: NullableJsonNullValueInput | InputJsonValue
+    connections?: NullableJsonNullValueInput | InputJsonValue
     features?: NullableJsonNullValueInput | InputJsonValue
     createdAt?: Date | string | null
     updatedAt?: Date | string | null
@@ -60613,6 +60646,7 @@ export namespace Prisma {
     icons?: NullableJsonNullValueInput | InputJsonValue
     domains?: NullableJsonNullValueInput | InputJsonValue
     design?: NullableJsonNullValueInput | InputJsonValue
+    connections?: NullableJsonNullValueInput | InputJsonValue
     features?: NullableJsonNullValueInput | InputJsonValue
     createdAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     updatedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -60654,6 +60688,7 @@ export namespace Prisma {
     icons?: NullableJsonNullValueInput | InputJsonValue
     domains?: NullableJsonNullValueInput | InputJsonValue
     design?: NullableJsonNullValueInput | InputJsonValue
+    connections?: NullableJsonNullValueInput | InputJsonValue
     features?: NullableJsonNullValueInput | InputJsonValue
     createdAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     updatedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -62179,6 +62214,7 @@ export namespace Prisma {
     icons?: NullableJsonNullValueInput | InputJsonValue
     domains?: NullableJsonNullValueInput | InputJsonValue
     design?: NullableJsonNullValueInput | InputJsonValue
+    connections?: NullableJsonNullValueInput | InputJsonValue
     features?: NullableJsonNullValueInput | InputJsonValue
     createdAt?: Date | string | null
     updatedAt?: Date | string | null
@@ -62220,6 +62256,7 @@ export namespace Prisma {
     icons?: NullableJsonNullValueInput | InputJsonValue
     domains?: NullableJsonNullValueInput | InputJsonValue
     design?: NullableJsonNullValueInput | InputJsonValue
+    connections?: NullableJsonNullValueInput | InputJsonValue
     features?: NullableJsonNullValueInput | InputJsonValue
     createdAt?: Date | string | null
     updatedAt?: Date | string | null
@@ -62303,6 +62340,7 @@ export namespace Prisma {
     icons?: NullableJsonNullValueInput | InputJsonValue
     domains?: NullableJsonNullValueInput | InputJsonValue
     design?: NullableJsonNullValueInput | InputJsonValue
+    connections?: NullableJsonNullValueInput | InputJsonValue
     features?: NullableJsonNullValueInput | InputJsonValue
     createdAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     updatedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -62344,6 +62382,7 @@ export namespace Prisma {
     icons?: NullableJsonNullValueInput | InputJsonValue
     domains?: NullableJsonNullValueInput | InputJsonValue
     design?: NullableJsonNullValueInput | InputJsonValue
+    connections?: NullableJsonNullValueInput | InputJsonValue
     features?: NullableJsonNullValueInput | InputJsonValue
     createdAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     updatedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -62401,6 +62440,7 @@ export namespace Prisma {
     icons?: NullableJsonNullValueInput | InputJsonValue
     domains?: NullableJsonNullValueInput | InputJsonValue
     design?: NullableJsonNullValueInput | InputJsonValue
+    connections?: NullableJsonNullValueInput | InputJsonValue
     features?: NullableJsonNullValueInput | InputJsonValue
     createdAt?: Date | string | null
     updatedAt?: Date | string | null
@@ -62442,6 +62482,7 @@ export namespace Prisma {
     icons?: NullableJsonNullValueInput | InputJsonValue
     domains?: NullableJsonNullValueInput | InputJsonValue
     design?: NullableJsonNullValueInput | InputJsonValue
+    connections?: NullableJsonNullValueInput | InputJsonValue
     features?: NullableJsonNullValueInput | InputJsonValue
     createdAt?: Date | string | null
     updatedAt?: Date | string | null
@@ -62522,6 +62563,7 @@ export namespace Prisma {
     icons?: NullableJsonNullValueInput | InputJsonValue
     domains?: NullableJsonNullValueInput | InputJsonValue
     design?: NullableJsonNullValueInput | InputJsonValue
+    connections?: NullableJsonNullValueInput | InputJsonValue
     features?: NullableJsonNullValueInput | InputJsonValue
     createdAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     updatedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -62563,6 +62605,7 @@ export namespace Prisma {
     icons?: NullableJsonNullValueInput | InputJsonValue
     domains?: NullableJsonNullValueInput | InputJsonValue
     design?: NullableJsonNullValueInput | InputJsonValue
+    connections?: NullableJsonNullValueInput | InputJsonValue
     features?: NullableJsonNullValueInput | InputJsonValue
     createdAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     updatedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -62633,6 +62676,7 @@ export namespace Prisma {
     icons?: NullableJsonNullValueInput | InputJsonValue
     domains?: NullableJsonNullValueInput | InputJsonValue
     design?: NullableJsonNullValueInput | InputJsonValue
+    connections?: NullableJsonNullValueInput | InputJsonValue
     features?: NullableJsonNullValueInput | InputJsonValue
     createdAt?: Date | string | null
     updatedAt?: Date | string | null
@@ -62674,6 +62718,7 @@ export namespace Prisma {
     icons?: NullableJsonNullValueInput | InputJsonValue
     domains?: NullableJsonNullValueInput | InputJsonValue
     design?: NullableJsonNullValueInput | InputJsonValue
+    connections?: NullableJsonNullValueInput | InputJsonValue
     features?: NullableJsonNullValueInput | InputJsonValue
     createdAt?: Date | string | null
     updatedAt?: Date | string | null
@@ -62731,6 +62776,7 @@ export namespace Prisma {
     icons?: NullableJsonNullValueInput | InputJsonValue
     domains?: NullableJsonNullValueInput | InputJsonValue
     design?: NullableJsonNullValueInput | InputJsonValue
+    connections?: NullableJsonNullValueInput | InputJsonValue
     features?: NullableJsonNullValueInput | InputJsonValue
     createdAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     updatedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -62772,6 +62818,7 @@ export namespace Prisma {
     icons?: NullableJsonNullValueInput | InputJsonValue
     domains?: NullableJsonNullValueInput | InputJsonValue
     design?: NullableJsonNullValueInput | InputJsonValue
+    connections?: NullableJsonNullValueInput | InputJsonValue
     features?: NullableJsonNullValueInput | InputJsonValue
     createdAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     updatedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -62813,6 +62860,7 @@ export namespace Prisma {
     icons?: NullableJsonNullValueInput | InputJsonValue
     domains?: NullableJsonNullValueInput | InputJsonValue
     design?: NullableJsonNullValueInput | InputJsonValue
+    connections?: NullableJsonNullValueInput | InputJsonValue
     features?: NullableJsonNullValueInput | InputJsonValue
     createdAt?: Date | string | null
     updatedAt?: Date | string | null
@@ -62854,6 +62902,7 @@ export namespace Prisma {
     icons?: NullableJsonNullValueInput | InputJsonValue
     domains?: NullableJsonNullValueInput | InputJsonValue
     design?: NullableJsonNullValueInput | InputJsonValue
+    connections?: NullableJsonNullValueInput | InputJsonValue
     features?: NullableJsonNullValueInput | InputJsonValue
     createdAt?: Date | string | null
     updatedAt?: Date | string | null
@@ -62959,6 +63008,7 @@ export namespace Prisma {
     icons?: NullableJsonNullValueInput | InputJsonValue
     domains?: NullableJsonNullValueInput | InputJsonValue
     design?: NullableJsonNullValueInput | InputJsonValue
+    connections?: NullableJsonNullValueInput | InputJsonValue
     features?: NullableJsonNullValueInput | InputJsonValue
     createdAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     updatedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -63000,6 +63050,7 @@ export namespace Prisma {
     icons?: NullableJsonNullValueInput | InputJsonValue
     domains?: NullableJsonNullValueInput | InputJsonValue
     design?: NullableJsonNullValueInput | InputJsonValue
+    connections?: NullableJsonNullValueInput | InputJsonValue
     features?: NullableJsonNullValueInput | InputJsonValue
     createdAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     updatedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -63084,6 +63135,7 @@ export namespace Prisma {
     icons?: NullableJsonNullValueInput | InputJsonValue
     domains?: NullableJsonNullValueInput | InputJsonValue
     design?: NullableJsonNullValueInput | InputJsonValue
+    connections?: NullableJsonNullValueInput | InputJsonValue
     features?: NullableJsonNullValueInput | InputJsonValue
     createdAt?: Date | string | null
     updatedAt?: Date | string | null
@@ -63125,6 +63177,7 @@ export namespace Prisma {
     icons?: NullableJsonNullValueInput | InputJsonValue
     domains?: NullableJsonNullValueInput | InputJsonValue
     design?: NullableJsonNullValueInput | InputJsonValue
+    connections?: NullableJsonNullValueInput | InputJsonValue
     features?: NullableJsonNullValueInput | InputJsonValue
     createdAt?: Date | string | null
     updatedAt?: Date | string | null
@@ -63213,6 +63266,7 @@ export namespace Prisma {
     icons?: NullableJsonNullValueInput | InputJsonValue
     domains?: NullableJsonNullValueInput | InputJsonValue
     design?: NullableJsonNullValueInput | InputJsonValue
+    connections?: NullableJsonNullValueInput | InputJsonValue
     features?: NullableJsonNullValueInput | InputJsonValue
     createdAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     updatedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -63254,6 +63308,7 @@ export namespace Prisma {
     icons?: NullableJsonNullValueInput | InputJsonValue
     domains?: NullableJsonNullValueInput | InputJsonValue
     design?: NullableJsonNullValueInput | InputJsonValue
+    connections?: NullableJsonNullValueInput | InputJsonValue
     features?: NullableJsonNullValueInput | InputJsonValue
     createdAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     updatedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -63332,6 +63387,7 @@ export namespace Prisma {
     icons?: NullableJsonNullValueInput | InputJsonValue
     domains?: NullableJsonNullValueInput | InputJsonValue
     design?: NullableJsonNullValueInput | InputJsonValue
+    connections?: NullableJsonNullValueInput | InputJsonValue
     features?: NullableJsonNullValueInput | InputJsonValue
     createdAt?: Date | string | null
     updatedAt?: Date | string | null
@@ -63373,6 +63429,7 @@ export namespace Prisma {
     icons?: NullableJsonNullValueInput | InputJsonValue
     domains?: NullableJsonNullValueInput | InputJsonValue
     design?: NullableJsonNullValueInput | InputJsonValue
+    connections?: NullableJsonNullValueInput | InputJsonValue
     features?: NullableJsonNullValueInput | InputJsonValue
     createdAt?: Date | string | null
     updatedAt?: Date | string | null
@@ -63430,6 +63487,7 @@ export namespace Prisma {
     icons?: NullableJsonNullValueInput | InputJsonValue
     domains?: NullableJsonNullValueInput | InputJsonValue
     design?: NullableJsonNullValueInput | InputJsonValue
+    connections?: NullableJsonNullValueInput | InputJsonValue
     features?: NullableJsonNullValueInput | InputJsonValue
     createdAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     updatedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -63471,6 +63529,7 @@ export namespace Prisma {
     icons?: NullableJsonNullValueInput | InputJsonValue
     domains?: NullableJsonNullValueInput | InputJsonValue
     design?: NullableJsonNullValueInput | InputJsonValue
+    connections?: NullableJsonNullValueInput | InputJsonValue
     features?: NullableJsonNullValueInput | InputJsonValue
     createdAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     updatedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -63512,6 +63571,7 @@ export namespace Prisma {
     icons?: NullableJsonNullValueInput | InputJsonValue
     domains?: NullableJsonNullValueInput | InputJsonValue
     design?: NullableJsonNullValueInput | InputJsonValue
+    connections?: NullableJsonNullValueInput | InputJsonValue
     features?: NullableJsonNullValueInput | InputJsonValue
     createdAt?: Date | string | null
     updatedAt?: Date | string | null
@@ -63553,6 +63613,7 @@ export namespace Prisma {
     icons?: NullableJsonNullValueInput | InputJsonValue
     domains?: NullableJsonNullValueInput | InputJsonValue
     design?: NullableJsonNullValueInput | InputJsonValue
+    connections?: NullableJsonNullValueInput | InputJsonValue
     features?: NullableJsonNullValueInput | InputJsonValue
     createdAt?: Date | string | null
     updatedAt?: Date | string | null
@@ -63634,6 +63695,7 @@ export namespace Prisma {
     icons?: NullableJsonNullValueInput | InputJsonValue
     domains?: NullableJsonNullValueInput | InputJsonValue
     design?: NullableJsonNullValueInput | InputJsonValue
+    connections?: NullableJsonNullValueInput | InputJsonValue
     features?: NullableJsonNullValueInput | InputJsonValue
     createdAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     updatedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -63675,6 +63737,7 @@ export namespace Prisma {
     icons?: NullableJsonNullValueInput | InputJsonValue
     domains?: NullableJsonNullValueInput | InputJsonValue
     design?: NullableJsonNullValueInput | InputJsonValue
+    connections?: NullableJsonNullValueInput | InputJsonValue
     features?: NullableJsonNullValueInput | InputJsonValue
     createdAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     updatedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -63872,6 +63935,7 @@ export namespace Prisma {
     icons?: NullableJsonNullValueInput | InputJsonValue
     domains?: NullableJsonNullValueInput | InputJsonValue
     design?: NullableJsonNullValueInput | InputJsonValue
+    connections?: NullableJsonNullValueInput | InputJsonValue
     features?: NullableJsonNullValueInput | InputJsonValue
     createdAt?: Date | string | null
     updatedAt?: Date | string | null
@@ -63913,6 +63977,7 @@ export namespace Prisma {
     icons?: NullableJsonNullValueInput | InputJsonValue
     domains?: NullableJsonNullValueInput | InputJsonValue
     design?: NullableJsonNullValueInput | InputJsonValue
+    connections?: NullableJsonNullValueInput | InputJsonValue
     features?: NullableJsonNullValueInput | InputJsonValue
     createdAt?: Date | string | null
     updatedAt?: Date | string | null
@@ -63970,6 +64035,7 @@ export namespace Prisma {
     icons?: NullableJsonNullValueInput | InputJsonValue
     domains?: NullableJsonNullValueInput | InputJsonValue
     design?: NullableJsonNullValueInput | InputJsonValue
+    connections?: NullableJsonNullValueInput | InputJsonValue
     features?: NullableJsonNullValueInput | InputJsonValue
     createdAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     updatedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -64011,6 +64077,7 @@ export namespace Prisma {
     icons?: NullableJsonNullValueInput | InputJsonValue
     domains?: NullableJsonNullValueInput | InputJsonValue
     design?: NullableJsonNullValueInput | InputJsonValue
+    connections?: NullableJsonNullValueInput | InputJsonValue
     features?: NullableJsonNullValueInput | InputJsonValue
     createdAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     updatedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -64052,6 +64119,7 @@ export namespace Prisma {
     icons?: NullableJsonNullValueInput | InputJsonValue
     domains?: NullableJsonNullValueInput | InputJsonValue
     design?: NullableJsonNullValueInput | InputJsonValue
+    connections?: NullableJsonNullValueInput | InputJsonValue
     features?: NullableJsonNullValueInput | InputJsonValue
     createdAt?: Date | string | null
     updatedAt?: Date | string | null
@@ -64093,6 +64161,7 @@ export namespace Prisma {
     icons?: NullableJsonNullValueInput | InputJsonValue
     domains?: NullableJsonNullValueInput | InputJsonValue
     design?: NullableJsonNullValueInput | InputJsonValue
+    connections?: NullableJsonNullValueInput | InputJsonValue
     features?: NullableJsonNullValueInput | InputJsonValue
     createdAt?: Date | string | null
     updatedAt?: Date | string | null
@@ -64150,6 +64219,7 @@ export namespace Prisma {
     icons?: NullableJsonNullValueInput | InputJsonValue
     domains?: NullableJsonNullValueInput | InputJsonValue
     design?: NullableJsonNullValueInput | InputJsonValue
+    connections?: NullableJsonNullValueInput | InputJsonValue
     features?: NullableJsonNullValueInput | InputJsonValue
     createdAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     updatedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -64191,6 +64261,7 @@ export namespace Prisma {
     icons?: NullableJsonNullValueInput | InputJsonValue
     domains?: NullableJsonNullValueInput | InputJsonValue
     design?: NullableJsonNullValueInput | InputJsonValue
+    connections?: NullableJsonNullValueInput | InputJsonValue
     features?: NullableJsonNullValueInput | InputJsonValue
     createdAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     updatedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -64232,6 +64303,7 @@ export namespace Prisma {
     icons?: NullableJsonNullValueInput | InputJsonValue
     domains?: NullableJsonNullValueInput | InputJsonValue
     design?: NullableJsonNullValueInput | InputJsonValue
+    connections?: NullableJsonNullValueInput | InputJsonValue
     features?: NullableJsonNullValueInput | InputJsonValue
     createdAt?: Date | string | null
     updatedAt?: Date | string | null
@@ -64273,6 +64345,7 @@ export namespace Prisma {
     icons?: NullableJsonNullValueInput | InputJsonValue
     domains?: NullableJsonNullValueInput | InputJsonValue
     design?: NullableJsonNullValueInput | InputJsonValue
+    connections?: NullableJsonNullValueInput | InputJsonValue
     features?: NullableJsonNullValueInput | InputJsonValue
     createdAt?: Date | string | null
     updatedAt?: Date | string | null
@@ -64330,6 +64403,7 @@ export namespace Prisma {
     icons?: NullableJsonNullValueInput | InputJsonValue
     domains?: NullableJsonNullValueInput | InputJsonValue
     design?: NullableJsonNullValueInput | InputJsonValue
+    connections?: NullableJsonNullValueInput | InputJsonValue
     features?: NullableJsonNullValueInput | InputJsonValue
     createdAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     updatedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -64371,6 +64445,7 @@ export namespace Prisma {
     icons?: NullableJsonNullValueInput | InputJsonValue
     domains?: NullableJsonNullValueInput | InputJsonValue
     design?: NullableJsonNullValueInput | InputJsonValue
+    connections?: NullableJsonNullValueInput | InputJsonValue
     features?: NullableJsonNullValueInput | InputJsonValue
     createdAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     updatedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -64412,6 +64487,7 @@ export namespace Prisma {
     icons?: NullableJsonNullValueInput | InputJsonValue
     domains?: NullableJsonNullValueInput | InputJsonValue
     design?: NullableJsonNullValueInput | InputJsonValue
+    connections?: NullableJsonNullValueInput | InputJsonValue
     features?: NullableJsonNullValueInput | InputJsonValue
     createdAt?: Date | string | null
     updatedAt?: Date | string | null
@@ -64453,6 +64529,7 @@ export namespace Prisma {
     icons?: NullableJsonNullValueInput | InputJsonValue
     domains?: NullableJsonNullValueInput | InputJsonValue
     design?: NullableJsonNullValueInput | InputJsonValue
+    connections?: NullableJsonNullValueInput | InputJsonValue
     features?: NullableJsonNullValueInput | InputJsonValue
     createdAt?: Date | string | null
     updatedAt?: Date | string | null
@@ -64510,6 +64587,7 @@ export namespace Prisma {
     icons?: NullableJsonNullValueInput | InputJsonValue
     domains?: NullableJsonNullValueInput | InputJsonValue
     design?: NullableJsonNullValueInput | InputJsonValue
+    connections?: NullableJsonNullValueInput | InputJsonValue
     features?: NullableJsonNullValueInput | InputJsonValue
     createdAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     updatedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -64551,6 +64629,7 @@ export namespace Prisma {
     icons?: NullableJsonNullValueInput | InputJsonValue
     domains?: NullableJsonNullValueInput | InputJsonValue
     design?: NullableJsonNullValueInput | InputJsonValue
+    connections?: NullableJsonNullValueInput | InputJsonValue
     features?: NullableJsonNullValueInput | InputJsonValue
     createdAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     updatedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -64592,6 +64671,7 @@ export namespace Prisma {
     icons?: NullableJsonNullValueInput | InputJsonValue
     domains?: NullableJsonNullValueInput | InputJsonValue
     design?: NullableJsonNullValueInput | InputJsonValue
+    connections?: NullableJsonNullValueInput | InputJsonValue
     features?: NullableJsonNullValueInput | InputJsonValue
     createdAt?: Date | string | null
     updatedAt?: Date | string | null
@@ -64633,6 +64713,7 @@ export namespace Prisma {
     icons?: NullableJsonNullValueInput | InputJsonValue
     domains?: NullableJsonNullValueInput | InputJsonValue
     design?: NullableJsonNullValueInput | InputJsonValue
+    connections?: NullableJsonNullValueInput | InputJsonValue
     features?: NullableJsonNullValueInput | InputJsonValue
     createdAt?: Date | string | null
     updatedAt?: Date | string | null
@@ -64690,6 +64771,7 @@ export namespace Prisma {
     icons?: NullableJsonNullValueInput | InputJsonValue
     domains?: NullableJsonNullValueInput | InputJsonValue
     design?: NullableJsonNullValueInput | InputJsonValue
+    connections?: NullableJsonNullValueInput | InputJsonValue
     features?: NullableJsonNullValueInput | InputJsonValue
     createdAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     updatedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -64731,6 +64813,7 @@ export namespace Prisma {
     icons?: NullableJsonNullValueInput | InputJsonValue
     domains?: NullableJsonNullValueInput | InputJsonValue
     design?: NullableJsonNullValueInput | InputJsonValue
+    connections?: NullableJsonNullValueInput | InputJsonValue
     features?: NullableJsonNullValueInput | InputJsonValue
     createdAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     updatedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -64941,6 +65024,7 @@ export namespace Prisma {
     icons?: NullableJsonNullValueInput | InputJsonValue
     domains?: NullableJsonNullValueInput | InputJsonValue
     design?: NullableJsonNullValueInput | InputJsonValue
+    connections?: NullableJsonNullValueInput | InputJsonValue
     features?: NullableJsonNullValueInput | InputJsonValue
     createdAt?: Date | string | null
     updatedAt?: Date | string | null
@@ -64982,6 +65066,7 @@ export namespace Prisma {
     icons?: NullableJsonNullValueInput | InputJsonValue
     domains?: NullableJsonNullValueInput | InputJsonValue
     design?: NullableJsonNullValueInput | InputJsonValue
+    connections?: NullableJsonNullValueInput | InputJsonValue
     features?: NullableJsonNullValueInput | InputJsonValue
     createdAt?: Date | string | null
     updatedAt?: Date | string | null
@@ -65098,6 +65183,7 @@ export namespace Prisma {
     icons?: NullableJsonNullValueInput | InputJsonValue
     domains?: NullableJsonNullValueInput | InputJsonValue
     design?: NullableJsonNullValueInput | InputJsonValue
+    connections?: NullableJsonNullValueInput | InputJsonValue
     features?: NullableJsonNullValueInput | InputJsonValue
     createdAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     updatedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -65139,6 +65225,7 @@ export namespace Prisma {
     icons?: NullableJsonNullValueInput | InputJsonValue
     domains?: NullableJsonNullValueInput | InputJsonValue
     design?: NullableJsonNullValueInput | InputJsonValue
+    connections?: NullableJsonNullValueInput | InputJsonValue
     features?: NullableJsonNullValueInput | InputJsonValue
     createdAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     updatedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -65292,6 +65379,7 @@ export namespace Prisma {
     icons?: NullableJsonNullValueInput | InputJsonValue
     domains?: NullableJsonNullValueInput | InputJsonValue
     design?: NullableJsonNullValueInput | InputJsonValue
+    connections?: NullableJsonNullValueInput | InputJsonValue
     features?: NullableJsonNullValueInput | InputJsonValue
     createdAt?: Date | string | null
     updatedAt?: Date | string | null
@@ -65333,6 +65421,7 @@ export namespace Prisma {
     icons?: NullableJsonNullValueInput | InputJsonValue
     domains?: NullableJsonNullValueInput | InputJsonValue
     design?: NullableJsonNullValueInput | InputJsonValue
+    connections?: NullableJsonNullValueInput | InputJsonValue
     features?: NullableJsonNullValueInput | InputJsonValue
     createdAt?: Date | string | null
     updatedAt?: Date | string | null
@@ -65390,6 +65479,7 @@ export namespace Prisma {
     icons?: NullableJsonNullValueInput | InputJsonValue
     domains?: NullableJsonNullValueInput | InputJsonValue
     design?: NullableJsonNullValueInput | InputJsonValue
+    connections?: NullableJsonNullValueInput | InputJsonValue
     features?: NullableJsonNullValueInput | InputJsonValue
     createdAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     updatedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -65431,6 +65521,7 @@ export namespace Prisma {
     icons?: NullableJsonNullValueInput | InputJsonValue
     domains?: NullableJsonNullValueInput | InputJsonValue
     design?: NullableJsonNullValueInput | InputJsonValue
+    connections?: NullableJsonNullValueInput | InputJsonValue
     features?: NullableJsonNullValueInput | InputJsonValue
     createdAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     updatedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -65472,6 +65563,7 @@ export namespace Prisma {
     icons?: NullableJsonNullValueInput | InputJsonValue
     domains?: NullableJsonNullValueInput | InputJsonValue
     design?: NullableJsonNullValueInput | InputJsonValue
+    connections?: NullableJsonNullValueInput | InputJsonValue
     features?: NullableJsonNullValueInput | InputJsonValue
     createdAt?: Date | string | null
     updatedAt?: Date | string | null
@@ -65513,6 +65605,7 @@ export namespace Prisma {
     icons?: NullableJsonNullValueInput | InputJsonValue
     domains?: NullableJsonNullValueInput | InputJsonValue
     design?: NullableJsonNullValueInput | InputJsonValue
+    connections?: NullableJsonNullValueInput | InputJsonValue
     features?: NullableJsonNullValueInput | InputJsonValue
     createdAt?: Date | string | null
     updatedAt?: Date | string | null
@@ -65606,6 +65699,7 @@ export namespace Prisma {
     icons?: NullableJsonNullValueInput | InputJsonValue
     domains?: NullableJsonNullValueInput | InputJsonValue
     design?: NullableJsonNullValueInput | InputJsonValue
+    connections?: NullableJsonNullValueInput | InputJsonValue
     features?: NullableJsonNullValueInput | InputJsonValue
     createdAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     updatedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -65647,6 +65741,7 @@ export namespace Prisma {
     icons?: NullableJsonNullValueInput | InputJsonValue
     domains?: NullableJsonNullValueInput | InputJsonValue
     design?: NullableJsonNullValueInput | InputJsonValue
+    connections?: NullableJsonNullValueInput | InputJsonValue
     features?: NullableJsonNullValueInput | InputJsonValue
     createdAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     updatedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -65704,6 +65799,7 @@ export namespace Prisma {
     icons?: NullableJsonNullValueInput | InputJsonValue
     domains?: NullableJsonNullValueInput | InputJsonValue
     design?: NullableJsonNullValueInput | InputJsonValue
+    connections?: NullableJsonNullValueInput | InputJsonValue
     features?: NullableJsonNullValueInput | InputJsonValue
     createdAt?: Date | string | null
     updatedAt?: Date | string | null
@@ -65745,6 +65841,7 @@ export namespace Prisma {
     icons?: NullableJsonNullValueInput | InputJsonValue
     domains?: NullableJsonNullValueInput | InputJsonValue
     design?: NullableJsonNullValueInput | InputJsonValue
+    connections?: NullableJsonNullValueInput | InputJsonValue
     features?: NullableJsonNullValueInput | InputJsonValue
     createdAt?: Date | string | null
     updatedAt?: Date | string | null
@@ -65825,6 +65922,7 @@ export namespace Prisma {
     icons?: NullableJsonNullValueInput | InputJsonValue
     domains?: NullableJsonNullValueInput | InputJsonValue
     design?: NullableJsonNullValueInput | InputJsonValue
+    connections?: NullableJsonNullValueInput | InputJsonValue
     features?: NullableJsonNullValueInput | InputJsonValue
     createdAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     updatedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -65866,6 +65964,7 @@ export namespace Prisma {
     icons?: NullableJsonNullValueInput | InputJsonValue
     domains?: NullableJsonNullValueInput | InputJsonValue
     design?: NullableJsonNullValueInput | InputJsonValue
+    connections?: NullableJsonNullValueInput | InputJsonValue
     features?: NullableJsonNullValueInput | InputJsonValue
     createdAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     updatedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -65966,6 +66065,7 @@ export namespace Prisma {
     icons?: NullableJsonNullValueInput | InputJsonValue
     domains?: NullableJsonNullValueInput | InputJsonValue
     design?: NullableJsonNullValueInput | InputJsonValue
+    connections?: NullableJsonNullValueInput | InputJsonValue
     features?: NullableJsonNullValueInput | InputJsonValue
     createdAt?: Date | string | null
     updatedAt?: Date | string | null
@@ -66007,6 +66107,7 @@ export namespace Prisma {
     icons?: NullableJsonNullValueInput | InputJsonValue
     domains?: NullableJsonNullValueInput | InputJsonValue
     design?: NullableJsonNullValueInput | InputJsonValue
+    connections?: NullableJsonNullValueInput | InputJsonValue
     features?: NullableJsonNullValueInput | InputJsonValue
     createdAt?: Date | string | null
     updatedAt?: Date | string | null
@@ -66094,6 +66195,7 @@ export namespace Prisma {
     icons?: NullableJsonNullValueInput | InputJsonValue
     domains?: NullableJsonNullValueInput | InputJsonValue
     design?: NullableJsonNullValueInput | InputJsonValue
+    connections?: NullableJsonNullValueInput | InputJsonValue
     features?: NullableJsonNullValueInput | InputJsonValue
     createdAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     updatedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -66135,6 +66237,7 @@ export namespace Prisma {
     icons?: NullableJsonNullValueInput | InputJsonValue
     domains?: NullableJsonNullValueInput | InputJsonValue
     design?: NullableJsonNullValueInput | InputJsonValue
+    connections?: NullableJsonNullValueInput | InputJsonValue
     features?: NullableJsonNullValueInput | InputJsonValue
     createdAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     updatedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -66256,6 +66359,7 @@ export namespace Prisma {
     icons?: NullableJsonNullValueInput | InputJsonValue
     domains?: NullableJsonNullValueInput | InputJsonValue
     design?: NullableJsonNullValueInput | InputJsonValue
+    connections?: NullableJsonNullValueInput | InputJsonValue
     features?: NullableJsonNullValueInput | InputJsonValue
     createdAt?: Date | string | null
     updatedAt?: Date | string | null
@@ -66297,6 +66401,7 @@ export namespace Prisma {
     icons?: NullableJsonNullValueInput | InputJsonValue
     domains?: NullableJsonNullValueInput | InputJsonValue
     design?: NullableJsonNullValueInput | InputJsonValue
+    connections?: NullableJsonNullValueInput | InputJsonValue
     features?: NullableJsonNullValueInput | InputJsonValue
     createdAt?: Date | string | null
     updatedAt?: Date | string | null
@@ -66354,6 +66459,7 @@ export namespace Prisma {
     icons?: NullableJsonNullValueInput | InputJsonValue
     domains?: NullableJsonNullValueInput | InputJsonValue
     design?: NullableJsonNullValueInput | InputJsonValue
+    connections?: NullableJsonNullValueInput | InputJsonValue
     features?: NullableJsonNullValueInput | InputJsonValue
     createdAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     updatedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -66395,6 +66501,7 @@ export namespace Prisma {
     icons?: NullableJsonNullValueInput | InputJsonValue
     domains?: NullableJsonNullValueInput | InputJsonValue
     design?: NullableJsonNullValueInput | InputJsonValue
+    connections?: NullableJsonNullValueInput | InputJsonValue
     features?: NullableJsonNullValueInput | InputJsonValue
     createdAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     updatedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -66436,6 +66543,7 @@ export namespace Prisma {
     icons?: NullableJsonNullValueInput | InputJsonValue
     domains?: NullableJsonNullValueInput | InputJsonValue
     design?: NullableJsonNullValueInput | InputJsonValue
+    connections?: NullableJsonNullValueInput | InputJsonValue
     features?: NullableJsonNullValueInput | InputJsonValue
     createdAt?: Date | string | null
     updatedAt?: Date | string | null
@@ -66477,6 +66585,7 @@ export namespace Prisma {
     icons?: NullableJsonNullValueInput | InputJsonValue
     domains?: NullableJsonNullValueInput | InputJsonValue
     design?: NullableJsonNullValueInput | InputJsonValue
+    connections?: NullableJsonNullValueInput | InputJsonValue
     features?: NullableJsonNullValueInput | InputJsonValue
     createdAt?: Date | string | null
     updatedAt?: Date | string | null
@@ -66534,6 +66643,7 @@ export namespace Prisma {
     icons?: NullableJsonNullValueInput | InputJsonValue
     domains?: NullableJsonNullValueInput | InputJsonValue
     design?: NullableJsonNullValueInput | InputJsonValue
+    connections?: NullableJsonNullValueInput | InputJsonValue
     features?: NullableJsonNullValueInput | InputJsonValue
     createdAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     updatedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -66575,6 +66685,7 @@ export namespace Prisma {
     icons?: NullableJsonNullValueInput | InputJsonValue
     domains?: NullableJsonNullValueInput | InputJsonValue
     design?: NullableJsonNullValueInput | InputJsonValue
+    connections?: NullableJsonNullValueInput | InputJsonValue
     features?: NullableJsonNullValueInput | InputJsonValue
     createdAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     updatedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -66616,6 +66727,7 @@ export namespace Prisma {
     icons?: NullableJsonNullValueInput | InputJsonValue
     domains?: NullableJsonNullValueInput | InputJsonValue
     design?: NullableJsonNullValueInput | InputJsonValue
+    connections?: NullableJsonNullValueInput | InputJsonValue
     features?: NullableJsonNullValueInput | InputJsonValue
     createdAt?: Date | string | null
     updatedAt?: Date | string | null
@@ -66657,6 +66769,7 @@ export namespace Prisma {
     icons?: NullableJsonNullValueInput | InputJsonValue
     domains?: NullableJsonNullValueInput | InputJsonValue
     design?: NullableJsonNullValueInput | InputJsonValue
+    connections?: NullableJsonNullValueInput | InputJsonValue
     features?: NullableJsonNullValueInput | InputJsonValue
     createdAt?: Date | string | null
     updatedAt?: Date | string | null
@@ -66714,6 +66827,7 @@ export namespace Prisma {
     icons?: NullableJsonNullValueInput | InputJsonValue
     domains?: NullableJsonNullValueInput | InputJsonValue
     design?: NullableJsonNullValueInput | InputJsonValue
+    connections?: NullableJsonNullValueInput | InputJsonValue
     features?: NullableJsonNullValueInput | InputJsonValue
     createdAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     updatedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -66755,6 +66869,7 @@ export namespace Prisma {
     icons?: NullableJsonNullValueInput | InputJsonValue
     domains?: NullableJsonNullValueInput | InputJsonValue
     design?: NullableJsonNullValueInput | InputJsonValue
+    connections?: NullableJsonNullValueInput | InputJsonValue
     features?: NullableJsonNullValueInput | InputJsonValue
     createdAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     updatedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -66840,6 +66955,7 @@ export namespace Prisma {
     icons?: NullableJsonNullValueInput | InputJsonValue
     domains?: NullableJsonNullValueInput | InputJsonValue
     design?: NullableJsonNullValueInput | InputJsonValue
+    connections?: NullableJsonNullValueInput | InputJsonValue
     features?: NullableJsonNullValueInput | InputJsonValue
     createdAt?: Date | string | null
     updatedAt?: Date | string | null
@@ -66881,6 +66997,7 @@ export namespace Prisma {
     icons?: NullableJsonNullValueInput | InputJsonValue
     domains?: NullableJsonNullValueInput | InputJsonValue
     design?: NullableJsonNullValueInput | InputJsonValue
+    connections?: NullableJsonNullValueInput | InputJsonValue
     features?: NullableJsonNullValueInput | InputJsonValue
     createdAt?: Date | string | null
     updatedAt?: Date | string | null
@@ -66973,6 +67090,7 @@ export namespace Prisma {
     icons?: NullableJsonNullValueInput | InputJsonValue
     domains?: NullableJsonNullValueInput | InputJsonValue
     design?: NullableJsonNullValueInput | InputJsonValue
+    connections?: NullableJsonNullValueInput | InputJsonValue
     features?: NullableJsonNullValueInput | InputJsonValue
     createdAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     updatedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -67014,6 +67132,7 @@ export namespace Prisma {
     icons?: NullableJsonNullValueInput | InputJsonValue
     domains?: NullableJsonNullValueInput | InputJsonValue
     design?: NullableJsonNullValueInput | InputJsonValue
+    connections?: NullableJsonNullValueInput | InputJsonValue
     features?: NullableJsonNullValueInput | InputJsonValue
     createdAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     updatedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -67096,6 +67215,7 @@ export namespace Prisma {
     icons?: NullableJsonNullValueInput | InputJsonValue
     domains?: NullableJsonNullValueInput | InputJsonValue
     design?: NullableJsonNullValueInput | InputJsonValue
+    connections?: NullableJsonNullValueInput | InputJsonValue
     features?: NullableJsonNullValueInput | InputJsonValue
     createdAt?: Date | string | null
     updatedAt?: Date | string | null
@@ -67137,6 +67257,7 @@ export namespace Prisma {
     icons?: NullableJsonNullValueInput | InputJsonValue
     domains?: NullableJsonNullValueInput | InputJsonValue
     design?: NullableJsonNullValueInput | InputJsonValue
+    connections?: NullableJsonNullValueInput | InputJsonValue
     features?: NullableJsonNullValueInput | InputJsonValue
     createdAt?: Date | string | null
     updatedAt?: Date | string | null
@@ -67194,6 +67315,7 @@ export namespace Prisma {
     icons?: NullableJsonNullValueInput | InputJsonValue
     domains?: NullableJsonNullValueInput | InputJsonValue
     design?: NullableJsonNullValueInput | InputJsonValue
+    connections?: NullableJsonNullValueInput | InputJsonValue
     features?: NullableJsonNullValueInput | InputJsonValue
     createdAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     updatedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -67235,6 +67357,7 @@ export namespace Prisma {
     icons?: NullableJsonNullValueInput | InputJsonValue
     domains?: NullableJsonNullValueInput | InputJsonValue
     design?: NullableJsonNullValueInput | InputJsonValue
+    connections?: NullableJsonNullValueInput | InputJsonValue
     features?: NullableJsonNullValueInput | InputJsonValue
     createdAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     updatedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null

@@ -41,6 +41,16 @@ export interface AssetIcons {
   android512?: string;
 }
 
+export interface ConnectionProfile {
+  id: string;
+  name: string;
+  socialProfiles: { platformName: string; url: string }[];
+  contactEmail: { value: string }[];
+  contactPhone: { value: string }[];
+  contactLocation: string;
+  mailingAddress: string;
+}
+
 export interface ProxySetting {
     path: string;
     ip: string;
@@ -74,6 +84,7 @@ export interface Asset {
   description?: string;
   tagline?: string;
   socialProfiles?: { platformName: string; url: string; }[];
+  connectionProfiles?: ConnectionProfile[];
   contactEmail?: { value: string; }[];
   contactPhone?: { value: string; }[];
   contactLocation?: string;

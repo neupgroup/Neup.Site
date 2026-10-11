@@ -55,6 +55,7 @@ model Project {
   icons                  Json?
   domains                Json?
   design                 Json?
+  connections            Json?
   features               Json?
   createdAt              DateTime?
   updatedAt              DateTime?

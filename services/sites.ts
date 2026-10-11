@@ -68,6 +68,7 @@ export async function getSitesForAccount(): Promise<{ sites?: Asset[]; error?: s
         contactPhone,
         contactLocation,
         mailingAddress,
+        connectionProfiles: Array.isArray(record.connections) ? record.connections as Asset['connectionProfiles'] : undefined,
         modules: (record.modules as Asset['modules']) ?? {},
         theme,
         ownerAccountId: record.ownerAccountId ?? undefined,

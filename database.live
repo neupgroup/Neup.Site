@@ -9,6 +9,7 @@ Fields:
 > icons: jsonb, nullable;
 > domains: jsonb, nullable;
 > design: jsonb, nullable;
+> connections: jsonb, nullable;
 > features: jsonb, nullable;
 > createdAt: timestamp, nullable;
 > updatedAt: timestamp, nullable;

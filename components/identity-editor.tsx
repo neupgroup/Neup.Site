@@ -6,20 +6,21 @@ import { useForm, useFieldArray } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { saveAsset } from '@/services/editor/asset';
-import type { Asset } from '@/services/asset/type';
+import type { Asset, ConnectionProfile } from '@/services/asset/type';
 
 import { Card, CardContent, CardHeader, CardTitle, CardDescription, CardFooter } from '@neup/components/ui/card';
 import { Button } from '@neup/components/ui/button';
 import { LinkButton } from "@neup/components/ui/link-button";
 import { Input } from '@neup/components/ui/input';
+import { Token } from '@neup/components/ui/token';
 import { Textarea } from '@neup/components/ui/textarea';
 import { Form, FormControl, FormDescription, FormField, FormItem, FormLabel, FormMessage } from '@neup/components/ui/form';
 import { useToast } from '@neup/core/hooks/useToast';
-import { Trash2, Image as ImageIcon } from 'lucide-react';
+import { Trash2, Image as ImageIcon, Plus, Pencil } from 'lucide-react';
 import { useProfile } from '@/inapp/context/ProfileContext';
 import { Skeleton } from '@neup/components/ui/skeleton';
 import { cn } from '@neup/core/utils';
-import { useSearchParams } from 'next/navigation';
+import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { Switch } from '@neup/components/ui/switch';
 import { Instagram, Youtube, Github, Facebook, Globe, MessageCircle, Music2, AtSign, Send, Camera, Phone, Video, Briefcase, CircleHelp, BookOpen, MapPin, Linkedin, Twitter, Mail, Home } from 'lucide-react';
 import { usePageTitle } from '@neup/core/hooks/use-page-title';
@@ -47,6 +48,8 @@ export const ProfileFormSchema = z.object({
 
 
 export type ProfileFormData = z.infer<typeof ProfileFormSchema>;
+
+const profileNamePattern = /^[a-zA-Z0-9_-]+$/;
 
 const socialPlatforms = [
     { name: 'Instagram', icon: Instagram, color: '#E4405F' },
@@ -230,10 +233,17 @@ export default function IdentityEditor({ section = 'identity' }: { section?: 'id
     const { toast } = useToast();
     usePageTitle(section === 'connections' ? 'Socials and Connections' : section === 'assets' ? 'Branding Assets' : 'Site Identity');
     const searchParams = useSearchParams();
+    const pathname = usePathname();
+    const router = useRouter();
     const project = searchParams.get('project');
+    const requestedProfileId = searchParams.get('profile');
     const [savingInfoFor, setSavingInfoFor] = useState('');
     const [activeSocialIndex, setActiveSocialIndex] = useState<number | null>(null);
     const [editingSocialIndex, setEditingSocialIndex] = useState<number | null>(null);
+    const [connectionProfiles, setConnectionProfiles] = useState<ConnectionProfile[]>([]);
+    const [selectedProfileId, setSelectedProfileId] = useState('');
+    const [editingProfileName, setEditingProfileName] = useState<string | null>(null);
+    const [profileNameDraft, setProfileNameDraft] = useState('');
     const [editingContact, setEditingContact] = useState<
         | { kind: 'email' | 'phone'; index: number }
         | { kind: 'location' | 'mailingAddress' }
@@ -272,18 +282,51 @@ export default function IdentityEditor({ section = 'identity' }: { section?: 'id
         if (loading) return;
 
         if (asset) {
+            const storedProfiles = asset.connectionProfiles?.length ? asset.connectionProfiles : [{
+                id: 'default',
+                name: 'Default',
+                socialProfiles: asset.socialProfiles || [],
+                contactEmail: asset.contactEmail || [],
+                contactPhone: asset.contactPhone || [],
+                contactLocation: asset.contactLocation || '',
+                mailingAddress: asset.mailingAddress || '',
+            }];
+            const profiles = storedProfiles.map((profile, index) => index === 0 ? { ...profile, name: 'Default' } : profile);
+            const activeProfile = profiles.find((profile) => profile.id === requestedProfileId)
+                || profiles.find((profile) => profile.id === selectedProfileId)
+                || profiles[0];
+            setConnectionProfiles(profiles);
+            setSelectedProfileId(activeProfile.id);
+            if (storedProfiles[0]?.name !== 'Default') {
+                void saveAsset({ connectionProfiles: profiles }).then((result) => {
+                    if (result.success) {
+                        setAsset({ ...asset, connectionProfiles: profiles } as Asset);
+                    }
+                });
+            }
             form.reset({
                 name: asset.name,
                 hideSitename: asset.hideSitename || false,
                 tagline: asset.tagline || '',
                 description: asset.description || '',
-                socialProfiles: asset.socialProfiles?.map(p => ({ ...p, url: socialUsername(p.platformName, p.url) })) || [],
-                contactEmail: asset.contactEmail || [],
-                contactPhone: asset.contactPhone || [],
-                contactLocation: asset.contactLocation || '',
-                mailingAddress: asset.mailingAddress || '',
+                socialProfiles: activeProfile.socialProfiles.map(p => ({ ...p, url: socialUsername(p.platformName, p.url) || '' })),
+                contactEmail: activeProfile.contactEmail,
+                contactPhone: activeProfile.contactPhone,
+                contactLocation: activeProfile.contactLocation,
+                mailingAddress: activeProfile.mailingAddress,
             });
         } else {
+            const profile: ConnectionProfile = {
+                id: 'default',
+                name: 'Default',
+                socialProfiles: [],
+                contactEmail: [],
+                contactPhone: [],
+                contactLocation: '',
+                mailingAddress: '',
+            };
+            setConnectionProfiles([profile]);
+            setSelectedProfileId(profile.id);
             toast({ variant: 'destructive', title: 'Notice', description: 'Could not load asset data. A new asset profile will be created on save.' });
             form.reset({
                 name: 'My New Asset',
@@ -297,7 +340,7 @@ export default function IdentityEditor({ section = 'identity' }: { section?: 'id
                 mailingAddress: '',
             })
         }
-    }, [loading, asset, form, toast]);
+    }, [loading, asset, form, toast, requestedProfileId]);
 
     const onSubmit = async (data: ProfileFormData) => {
         const sectionData: Partial<ProfileFormData> = section === 'identity'
@@ -328,6 +371,168 @@ export default function IdentityEditor({ section = 'identity' }: { section?: 'id
             ...profile,
             url: socialUsername(profile.platformName, profile.url),
         }));
+
+    const getActiveConnectionProfile = (overrides: Partial<ConnectionProfile> = {}): ConnectionProfile => {
+        const current = connectionProfiles.find((profile) => profile.id === selectedProfileId) || connectionProfiles[0];
+        const values = form.getValues();
+        return {
+            id: current?.id || 'default',
+            name: current?.name || 'Profile 1',
+            socialProfiles: values.socialProfiles,
+            contactEmail: values.contactEmail,
+            contactPhone: values.contactPhone,
+            contactLocation: values.contactLocation,
+            mailingAddress: values.mailingAddress,
+            ...overrides,
+        };
+    };
+
+    const persistConnectionProfile = async (profile: ConnectionProfile, profiles: ConnectionProfile[]) => {
+        setConnectionProfiles(profiles);
+        const isDefaultProfile = profile.id === 'default';
+        const profileFields = isDefaultProfile ? {
+            socialProfiles: profile.socialProfiles,
+            contactEmail: profile.contactEmail,
+            contactPhone: profile.contactPhone,
+            contactLocation: profile.contactLocation,
+            mailingAddress: profile.mailingAddress,
+        } : {};
+        const result = await saveAsset({ connectionProfiles: profiles, ...profileFields });
+        if (result.success) {
+            setAsset({ ...(asset || { id: result.id || '', tier: 'free', url: '' }), connectionProfiles: profiles, ...profileFields } as Asset);
+            return true;
+        }
+        toast({ variant: 'destructive', title: 'Could not save connection profile', description: result.error });
+        return false;
+    };
+
+    const selectConnectionProfile = (profile: ConnectionProfile) => {
+        setSelectedProfileId(profile.id);
+        const params = new URLSearchParams(searchParams.toString());
+        params.set('profile', profile.id);
+        router.replace(`${pathname}?${params.toString()}`, { scroll: false });
+        setEditingProfileName(null);
+        setEditingSocialIndex(null);
+        setActiveSocialIndex(null);
+        setEditingContact(null);
+        form.reset({
+            ...form.getValues(),
+            socialProfiles: profile.socialProfiles.map((item) => ({ ...item, url: socialUsername(item.platformName, item.url) || '' })),
+            contactEmail: profile.contactEmail,
+            contactPhone: profile.contactPhone,
+            contactLocation: profile.contactLocation,
+            mailingAddress: profile.mailingAddress,
+        });
+    };
+
+    const addConnectionProfile = async () => {
+        const id = crypto.randomUUID();
+        const profile: ConnectionProfile = {
+            id,
+            name: `Profile${connectionProfiles.length + 1}`,
+            socialProfiles: [],
+            contactEmail: [],
+            contactPhone: [],
+            contactLocation: '',
+            mailingAddress: '',
+        };
+        const profiles = [...connectionProfiles, profile];
+        setConnectionProfiles(profiles);
+        setSelectedProfileId(profile.id);
+        const params = new URLSearchParams(searchParams.toString());
+        params.set('profile', profile.id);
+        router.replace(`${pathname}?${params.toString()}`, { scroll: false });
+        setEditingProfileName(null);
+        setEditingSocialIndex(null);
+        setActiveSocialIndex(null);
+        setEditingContact(null);
+        form.reset({
+            ...form.getValues(),
+            socialProfiles: [],
+            contactEmail: [],
+            contactPhone: [],
+            contactLocation: '',
+            mailingAddress: '',
+        });
+        setSavingInfoFor(profile.name);
+        const result = await saveAsset({ connectionProfiles: profiles });
+        setSavingInfoFor('');
+        if (result.success) {
+            setAsset({ ...(asset || { id: result.id || '', tier: 'free', url: '' }), connectionProfiles: profiles } as Asset);
+        } else {
+            toast({ variant: 'destructive', title: 'Could not add profile', description: result.error });
+        }
+    };
+
+    const saveConnectionProfileName = async (profile: ConnectionProfile) => {
+        const name = profileNameDraft;
+        if (connectionProfiles[0]?.id === profile.id || !profileNamePattern.test(name)) return;
+        setEditingProfileName(null);
+        if (name === profile.name) return;
+        const profiles = connectionProfiles.map((item) => item.id === profile.id ? { ...item, name } : item);
+        setConnectionProfiles(profiles);
+        setSavingInfoFor(name);
+        const result = await saveAsset({ connectionProfiles: profiles });
+        setSavingInfoFor('');
+        if (result.success) {
+            setAsset({ ...(asset || { id: result.id || '', tier: 'free', url: '' }), connectionProfiles: profiles } as Asset);
+        } else {
+            toast({ variant: 'destructive', title: 'Could not rename profile', description: result.error });
+        }
+    };
+
+    const deleteConnectionProfile = async (profile: ConnectionProfile) => {
+        if (connectionProfiles[0]?.id === profile.id) return;
+
+        const profiles = connectionProfiles.filter((item) => item.id !== profile.id);
+        const defaultProfile = profiles[0];
+        const deletesSelectedProfile = selectedProfileId === profile.id;
+        setSavingInfoFor(`Deleting ${profile.name}`);
+        const result = await saveAsset({
+            connectionProfiles: profiles,
+            socialProfiles: defaultProfile.socialProfiles,
+            contactEmail: defaultProfile.contactEmail,
+            contactPhone: defaultProfile.contactPhone,
+            contactLocation: defaultProfile.contactLocation,
+            mailingAddress: defaultProfile.mailingAddress,
+        });
+        setSavingInfoFor('');
+
+        if (!result.success) {
+            toast({ variant: 'destructive', title: 'Could not delete profile', description: result.error });
+            return;
+        }
+
+        setConnectionProfiles(profiles);
+        setAsset({
+            ...(asset || { id: result.id || '', tier: 'free', url: '' }),
+            connectionProfiles: profiles,
+            socialProfiles: defaultProfile.socialProfiles,
+            contactEmail: defaultProfile.contactEmail,
+            contactPhone: defaultProfile.contactPhone,
+            contactLocation: defaultProfile.contactLocation,
+            mailingAddress: defaultProfile.mailingAddress,
+        } as Asset);
+        setEditingProfileName(null);
+
+        if (deletesSelectedProfile) {
+            setSelectedProfileId(defaultProfile.id);
+            const params = new URLSearchParams(searchParams.toString());
+            params.set('profile', defaultProfile.id);
+            router.replace(`${pathname}?${params.toString()}`, { scroll: false });
+            setEditingSocialIndex(null);
+            setActiveSocialIndex(null);
+            setEditingContact(null);
+            form.reset({
+                ...form.getValues(),
+                socialProfiles: defaultProfile.socialProfiles.map((item) => ({ ...item, url: socialUsername(item.platformName, item.url) || '' })),
+                contactEmail: defaultProfile.contactEmail,
+                contactPhone: defaultProfile.contactPhone,
+                contactLocation: defaultProfile.contactLocation,
+                mailingAddress: defaultProfile.mailingAddress,
+            });
+        }
+    };
 
     const saveSocialProfiles = async (socialProfiles: ProfileFormData['socialProfiles'], platformName?: string) => {
         const normalizedProfiles = getNormalizedSocialProfiles(socialProfiles.filter((profile) => profile.url.trim().length > 0));
@@ -363,15 +568,14 @@ export default function IdentityEditor({ section = 'identity' }: { section?: 'id
 
         if (hasInvalidUsername) return;
 
-        setSavingInfoFor(platformName || 'social links');
         const profilesWithUsernames = normalizedProfiles as ProfileFormData['socialProfiles'];
-        const result = await saveAsset({ socialProfiles: profilesWithUsernames });
+        setSavingInfoFor(platformName || 'social links');
+        const profile = getActiveConnectionProfile({ socialProfiles: profilesWithUsernames });
+        const profiles = connectionProfiles.some((item) => item.id === profile.id)
+            ? connectionProfiles.map((item) => item.id === profile.id ? profile : item)
+            : [...connectionProfiles, profile];
+        await persistConnectionProfile(profile, profiles);
         setSavingInfoFor('');
-        if (result.success) {
-            setAsset({ ...(asset || { id: result.id || '', tier: 'free', url: '' }), socialProfiles: profilesWithUsernames } as Asset);
-        } else {
-            toast({ variant: 'destructive', title: 'Could not save social links', description: result.error });
-        }
     };
 
     const saveContactDetails = async (overrides: Partial<Pick<ProfileFormData, 'contactEmail' | 'contactPhone'>> = {}): Promise<boolean> => {
@@ -389,15 +593,13 @@ export default function IdentityEditor({ section = 'identity' }: { section?: 'id
             ? 'Mailing Address'
             : editingContact?.kind ? editingContact.kind.charAt(0).toUpperCase() + editingContact.kind.slice(1) : 'Contact details';
         setSavingInfoFor(contactName);
-        const result = await saveAsset({ contactEmail, contactPhone, contactLocation, mailingAddress });
+        const profile = getActiveConnectionProfile({ contactEmail, contactPhone, contactLocation, mailingAddress });
+        const profiles = connectionProfiles.some((item) => item.id === profile.id)
+            ? connectionProfiles.map((item) => item.id === profile.id ? profile : item)
+            : [...connectionProfiles, profile];
+        const saved = await persistConnectionProfile(profile, profiles);
         setSavingInfoFor('');
-        if (result.success) {
-            setAsset({ ...(asset || { id: result.id || '', tier: 'free', url: '' }), contactEmail, contactPhone, contactLocation, mailingAddress } as Asset);
-            return true;
-        } else {
-            toast({ variant: 'destructive', title: 'Could not save contact details', description: result.error });
-            return false;
-        }
+        return saved;
     };
 
     const addSocialPlatform = (platformName: string) => {
@@ -414,6 +616,13 @@ export default function IdentityEditor({ section = 'identity' }: { section?: 'id
     const activeEditorTitle = activeEditorPlatform || (editingContact?.kind === 'mailingAddress'
         ? 'Mailing Address'
         : editingContact?.kind ? editingContact.kind.charAt(0).toUpperCase() + editingContact.kind.slice(1) : '');
+    const hasAddedConnections = emailFields.some((_, index) => Boolean(form.watch(`contactEmail.${index}.value`)?.trim()))
+        || phoneFields.some((_, index) => Boolean(form.watch(`contactPhone.${index}.value`)?.trim()))
+        || Boolean(form.watch('contactLocation')?.trim())
+        || Boolean(form.watch('mailingAddress')?.trim())
+        || socialFields.some((_, index) => Boolean(form.watch(`socialProfiles.${index}.url`)?.trim()))
+        || editingSocialIndex !== null
+        || editingContact !== null;
 
     const descIndicatorColor = () => {
         if (descriptionLength >= 60 && descriptionLength <= 180) return 'bg-green-500';
@@ -496,8 +705,50 @@ export default function IdentityEditor({ section = 'identity' }: { section?: 'id
                     </CardContent>
                 </Card> : null}
 
-                {section === 'connections' ? <div className="space-y-8">
-                    <div className="space-y-3">
+                {section === 'connections' ? <div className="space-y-10">
+                    <section className="space-y-3" aria-label="Profiles">
+                        <h2 className="text-lg font-semibold">Profiles</h2>
+                        <div className="flex flex-wrap items-center gap-2">
+                            {connectionProfiles.map((profile, index) => {
+                                const isSelected = profile.id === selectedProfileId;
+                                const isDefaultProfile = index === 0;
+                                return <Token key={profile.id} label={isDefaultProfile ? 'Default' : profile.name} onClick={() => selectConnectionProfile(profile)} isSelected={isSelected} className="pl-3 pr-3" aria-label={isDefaultProfile ? 'Default' : profile.name} postAction={isSelected && !isDefaultProfile ? <Pencil onClick={() => { setProfileNameDraft(profile.name); setEditingProfileName(profile.id); setEditingSocialIndex(null); setEditingContact(null); }} aria-label={`Edit ${profile.name}`} role="button" tabIndex={0} title="Edit profile" className="h-4 w-4 shrink-0 cursor-pointer" onKeyDown={(event) => {
+                                            if (event.key === 'Enter' || event.key === ' ') {
+                                                event.preventDefault();
+                                                setProfileNameDraft(profile.name);
+                                                setEditingProfileName(profile.id);
+                                                setEditingSocialIndex(null);
+                                                setEditingContact(null);
+                                            }
+                                        }} /> : null} />;
+                            })}
+                            <Token preIcon={<Plus className="h-4 w-4" />} label="Add new profile" onClick={() => void addConnectionProfile()} aria-label="Add new profile" />
+                        </div>
+                        {editingProfileName ? (() => {
+                            const profile = connectionProfiles.find((item) => item.id === editingProfileName);
+                            if (!profile) return null;
+                            return <div className="w-full max-w-lg space-y-2 animate-in fade-in slide-in-from-top-1 duration-200">
+                                <p className="text-sm font-medium">Editing Profile name</p>
+                                <div className="flex items-start gap-2">
+                                    <div className="min-w-0 flex-1">
+                                        <Input autoFocus value={profileNameDraft} onChange={(event) => setProfileNameDraft(event.target.value)} error={profileNamePattern.test(profileNameDraft) ? undefined : 'Use only letters, numbers, underscores, and hyphens.'} onBlur={() => void saveConnectionProfileName(profile)} onKeyDown={(event) => {
+                                            if (event.key === 'Enter') event.currentTarget.blur();
+                                            if (event.key === 'Escape') {
+                                                setProfileNameDraft(profile.name);
+                                                event.currentTarget.blur();
+                                            }
+                                        }} aria-label="Profile name" className="h-10" />
+                                    </div>
+                                    {connectionProfiles[0]?.id !== profile.id ? <Button htmlType="button" variant="plain" convey="danger" size="icon" onMouseDown={(event) => event.preventDefault()} onClick={() => void deleteConnectionProfile(profile)} aria-label={`Delete ${profile.name}`} title="Delete profile"><Trash2 /></Button> : null}
+                                </div>
+                            </div>;
+                        })() : null}
+                    </section>
+                    {hasAddedConnections ? <div className="space-y-3">
+                        <div className="space-y-1">
+                            <h2 className="text-lg font-semibold">Added Connections</h2>
+                            <p className="text-sm text-muted-foreground">Manage the contact details and social links for this profile.</p>
+                        </div>
                         <div className="flex flex-wrap items-center gap-2">
                             {emailFields.map((field, index) => {
                                 const email = form.watch(`contactEmail.${index}.value`) || '';
@@ -542,7 +793,7 @@ export default function IdentityEditor({ section = 'identity' }: { section?: 'id
                             })}
                         </div>
 
-                        {(editingSocialIndex !== null && socialFields[editingSocialIndex]) || editingContact ? <div className="w-full max-w-lg space-y-2 pt-6 animate-in fade-in slide-in-from-top-1 duration-200">
+                        {(editingSocialIndex !== null && socialFields[editingSocialIndex]) || editingContact ? <div className="w-full max-w-lg space-y-2 animate-in fade-in slide-in-from-top-1 duration-200">
                             <p className="text-sm font-medium">Editing {activeEditorTitle}</p>
                             <div className="flex items-start gap-2">
                             {editingSocialIndex !== null && socialFields[editingSocialIndex] ? <>
@@ -598,11 +849,11 @@ export default function IdentityEditor({ section = 'identity' }: { section?: 'id
                             </div>
                         </div> : null}
                         {savingInfoFor ? <p className="text-sm text-muted-foreground" role="status">Saving info for {savingInfoFor}…</p> : null}
-                    </div>
+                    </div> : null}
 
-                    <section className="space-y-4 pt-5" aria-label="Add another platform">
+                    <section className="space-y-4" aria-label="Add another platform">
                         <div>
-                            <h3 className="text-lg font-semibold">Add another platform</h3>
+                            <h3 className="text-lg font-semibold">Add Platform</h3>
                             <p className="text-sm text-muted-foreground">Choose a platform or contact detail to add.</p>
                         </div>
                         <div className="flex flex-wrap items-center gap-2">

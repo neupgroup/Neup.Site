@@ -82,6 +82,7 @@ export async function getAsset(): Promise<{ success: boolean, asset?: Asset, err
       contactPhone: contactPhoneFromDb.length ? contactPhoneFromDb : (data.contactPhone || []),
       contactLocation: contactLocationFromDb ?? data.contactLocation,
       mailingAddress: mailingAddressFromDb ?? data.mailingAddress,
+      connectionProfiles: Array.isArray(record.connections) ? record.connections as Asset['connectionProfiles'] : undefined,
       modules: data.modules || {},
       features: data.features || {},
       theme,
@@ -112,6 +113,7 @@ export async function saveAsset(data: Partial<Omit<Asset, 'id'>>) {
       description,
       tagline,
       socialProfiles,
+      connectionProfiles,
       contactEmail,
       contactPhone,
       contactLocation,
@@ -120,6 +122,8 @@ export async function saveAsset(data: Partial<Omit<Asset, 'id'>>) {
     } = data;
 
     const assetData: Record<string, any> = { ...assetDataPatch, updatedAt: new Date() };
+
+    if (connectionProfiles) assetData.connections = connectionProfiles;
 
     if (!existing) assetData.createdAt = new Date();
 
