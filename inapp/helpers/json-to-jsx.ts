@@ -40,7 +40,10 @@ ${childrenJsx}
     }
 
     const style = propertiesToStyleObject(properties);
-    const className = properties['className'] || '';
+    const className = [
+        properties['className'],
+        type === 'list' ? 'list-disc pl-5' : '',
+    ].filter(Boolean).join(' ');
 
     const attributes: Record<string, any> = {
         style,
