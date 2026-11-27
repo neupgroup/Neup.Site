@@ -23,7 +23,7 @@ function createErrorResponse(message: string, status: number) {
  * Reads the caller's token from the standard request locations.
  */
 function getRequestToken(request: NextRequest) {
-  return request.cookies.get('auth_account')?.value?.trim() || request.headers.get('token')?.trim() || null;
+  return request.cookies.get('auth')?.value?.trim() || request.headers.get('x-auth')?.trim() || null;
 }
 
 /*

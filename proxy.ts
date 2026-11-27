@@ -25,13 +25,13 @@ function createAccountBridgeUrl(path: string): string {
 }
 
 async function isAuthenticated(request: NextRequest): Promise<boolean> {
-  const authAccountToken = request.cookies.get('auth_account')?.value?.trim()
+  const authToken = request.cookies.get('auth')?.value?.trim()
 
-  if (!authAccountToken) {
+  if (!authToken) {
     return false
   }
 
-  const tokenPayload = decodeNeupIdToken(authAccountToken)
+  const tokenPayload = decodeNeupIdToken(authToken)
   const isGuestToken = tokenPayload?.guest === true || tokenPayload?.guest === 1
 
   if (isGuestToken) {
@@ -42,8 +42,8 @@ async function isAuthenticated(request: NextRequest): Promise<boolean> {
     const response = await fetch(createAccountBridgeUrl(AUTH_ME_PATH), {
       method: 'GET',
       headers: {
-        cookie: `auth_account=${encodeURIComponent(authAccountToken)}`,
-        'x-auth-account': authAccountToken,
+        cookie: `auth=${encodeURIComponent(authToken)}`,
+        'x-auth': authToken,
       },
       cache: 'no-store',
     })

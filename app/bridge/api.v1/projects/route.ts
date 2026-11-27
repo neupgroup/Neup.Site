@@ -37,8 +37,8 @@ async function logServerError(error: unknown) {
 
 export async function GET(request: NextRequest) {
   try {
-    const cookieToken = request.cookies.get('auth_account')?.value?.trim() || null;
-    const headerToken = request.headers.get('token')?.trim() || null;
+    const cookieToken = request.cookies.get('auth')?.value?.trim() || null;
+    const headerToken = request.headers.get('x-auth')?.trim() || null;
     const authToken = cookieToken || headerToken;
 
     if (!authToken) {
