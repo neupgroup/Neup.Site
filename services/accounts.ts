@@ -3,7 +3,8 @@
 
 import { prisma as db } from '@neup/core/database/prisma';
 import { logger } from '@neup/logica/logger';
-import { ensureRecord, getBasics, isAuthenticated } from '@neup/shared/account/self';
+import { getBasics, isAuthenticated } from '@neup/logica/account/self';
+import { ensureAccount } from '@/services/auth/account';
 
 export interface LinkedAccount {
     id: string;
@@ -64,7 +65,7 @@ export interface PlatformAccountDetail {
 }
 
 export async function getAccountId(authToken?: string | null): Promise<string> {
-    const account = await ensureRecord(authToken);
+    const account = await ensureAccount(authToken);
     if (!account?.id) {
         throw new Error('Authenticated account not found.');
     }
@@ -138,7 +139,7 @@ export async function getSelfAccountBasics(): Promise<{ basics?: SelfAccountBasi
             return { basics: null };
         }
 
-        const account = await ensureRecord();
+        const account = await ensureAccount();
         if (account) {
             return {
                 basics: {
@@ -163,7 +164,7 @@ export async function getSelfAccountBasics(): Promise<{ basics?: SelfAccountBasi
 
 export async function getPlatformAccounts(): Promise<{ accounts?: PlatformAccountSummary[]; error?: string }> {
     try {
-        await ensureRecord();
+        await ensureAccount();
 
         const records = await db.account.findMany({
             select: {
@@ -211,7 +212,7 @@ export async function getPlatformAccounts(): Promise<{ accounts?: PlatformAccoun
 
 export async function getPlatformAccount(id: string): Promise<{ account?: PlatformAccountDetail | null; error?: string }> {
     try {
-        await ensureRecord();
+        await ensureAccount();
 
         const [record, linkedAccountCount, apiTokenCount] = await Promise.all([
             db.account.findUnique({

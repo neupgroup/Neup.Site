@@ -7,7 +7,7 @@ import { getAccountId } from './accounts';
 import { normalizeUrl } from '@neup/core/helpers/link/url';
 import { createDefaultAssetTheme } from '@/services/themes';
 import { resolveAssetLogoUrl } from '@/inapp/helpers/asset/logo';
-import { ensureRecord } from '@neup/shared/account/self';
+import { ensureAccount } from '@/services/auth/account';
 
 export interface AssetSummary {
   id: string;
@@ -113,7 +113,7 @@ export async function createAssetForAccount(input: {
   const defaultTheme = createDefaultAssetTheme();
 
   try {
-    const account = await ensureRecord();
+    const account = await ensureAccount();
     if (!account?.id) {
       return { success: false, error: 'Authenticated account not found.' };
     }

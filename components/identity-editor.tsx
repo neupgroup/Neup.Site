@@ -12,7 +12,7 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription, CardFooter }
 import { Button } from '@neup/components/ui/button';
 import { LinkButton } from "@neup/components/ui/link-button";
 import { Input } from '@neup/components/ui/input';
-import { Token } from '@neup/components/ui/token';
+import { Token } from '@/components/token';
 import { Textarea } from '@neup/components/ui/textarea';
 import { Form, FormControl, FormDescription, FormField, FormItem, FormLabel, FormMessage } from '@neup/components/ui/form';
 import { useToast } from '@neup/core/hooks/useToast';
