@@ -3,8 +3,9 @@ import { createMember, getMembers } from '@/services/members';
 import { logApiError, requireProject } from './_helpers';
 
 function apiMember(member: Record<string, unknown>) {
-  const { id, imageUrl, slug, teamId: _teamId, assetId: _assetId, permissions: _permissions, ...record } = member as Record<string, unknown> & { id?: string; imageUrl?: string | null; slug?: string };
-  return { ...record, slug: `${slug}--${id}`, displayImage: imageUrl ?? null };
+  const { id, imageUrl, slug, teamId: _teamId, assetId: _assetId, permissions, ...record } = member as Record<string, unknown> & { id?: string; imageUrl?: string | null; slug?: string };
+  const details = permissions && typeof permissions === 'object' && !Array.isArray(permissions) ? permissions as Record<string, unknown> : {};
+  return { ...record, phone: details.phone ?? null, description: details.description ?? null, slug: `${slug}--${id}`, displayImage: imageUrl ?? null };
 }
 
 export async function GET(request: Request) {
@@ -72,6 +73,15 @@ export async function POST(request: Request) {
     if (body.status !== undefined && !['active', 'paused', 'hidden'].includes(body.status)) {
       return NextResponse.json({ success: false, error: 'Invalid status. Use active, paused, or hidden.' }, { status: 422 });
     }
+    const profileDetails = {
+      ...(body.permissions && typeof body.permissions === 'object' && !Array.isArray(body.permissions) ? body.permissions : {}),
+      ...(typeof body.phone === 'string' ? { phone: body.phone.trim() } : {}),
+      ...(typeof body.description === 'string' ? { description: body.description.trim() } : {}),
+    };
+    if (Object.keys(profileDetails).length) body.permissions = profileDetails;
+    else delete body.permissions;
+    delete body.phone;
+    delete body.description;
     const result = await createMember(body);
     if (!result.success || !result.id) return NextResponse.json(result, { status: 400 });
     const member = await (await import('@neup/core/database/prisma')).prisma.member.findFirst({

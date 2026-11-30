@@ -1,14 +1,14 @@
-import { useRouter } from 'expo-router';
+import { useFocusEffect, useRouter } from 'expo-router';
 import { useCallback, useEffect, useState } from 'react';
-import { ActivityIndicator, Alert, Modal, Pressable, RefreshControl, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { ActivityIndicator, Image, Pressable, RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import BottomNavigation from '../../../components/BottomNavigation';
 import useSiteApi from '../../../hooks/useSiteApi';
 
 type Team = { slug: string; name: string; description?: string | null };
-type Member = { slug: string; name: string; role?: string | null; team?: string | null; email?: string | null };
+type Member = { slug: string; name: string; role?: string | null; team?: string | null; email?: string | null; displayImage?: string | null };
 
-/** Loads and displays the teams and their member totals for the active project. */
+/** Displays each team with its description and member cards grouped below it. */
 export default function TeamGroupsPage() {
   const router = useRouter();
   const insets = useSafeAreaInsets();
@@ -18,10 +18,6 @@ export default function TeamGroupsPage() {
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
   const [error, setError] = useState('');
-  const [createVisible, setCreateVisible] = useState(false);
-  const [teamName, setTeamName] = useState('');
-  const [teamDescription, setTeamDescription] = useState('');
-  const [saving, setSaving] = useState(false);
 
   /** Retrieves the current project's teams and members from the Neup bridge API. */
   const loadTeams = useCallback(async () => {
@@ -42,59 +38,65 @@ export default function TeamGroupsPage() {
     }
   }, [apiError, apiLoading, request]);
 
-  useEffect(() => { void loadTeams(); }, [loadTeams]);
+  useFocusEffect(useCallback(() => { void loadTeams(); }, [loadTeams]));
   useEffect(() => { if (apiError) { setError(apiError); setLoading(false); } }, [apiError]);
 
-  function memberCount(teamSlug: string) {
-    return members.filter((member) => member.team === teamSlug).length;
+  /** Opens the group details by the public slug--id reference. */
+  function openGroup(team: Team) {
+    router.push(`/content/team/group/${encodeURIComponent(team.slug)}`);
   }
 
-  /** Creates a team and refreshes the project team list. */
-  async function createTeam() {
-    setSaving(true);
-    try {
-      await request('/members/team', { method: 'POST', body: { name: teamName, description: teamDescription } });
-      setCreateVisible(false);
-      setTeamName('');
-      setTeamDescription('');
-      await loadTeams();
-    } catch (cause) {
-      Alert.alert('Could not create team', cause instanceof Error ? cause.message : 'Please try again.');
-    } finally {
-      setSaving(false);
-    }
+  /** Opens the member profile by the public slug--id reference. */
+  function openMember(member: Member) {
+    router.push(`/content/team/member/${encodeURIComponent(member.slug)}`);
   }
+
+  /** Renders a navigable member card in its group's member list. */
+  function renderMember(member: Member) {
+    const initial = member.name?.trim().slice(0, 1).toUpperCase() || '?';
+    return <Pressable key={member.slug} accessibilityRole="button" onPress={() => openMember(member)} style={styles.memberCard}>
+      {member.displayImage ? <Image source={{ uri: member.displayImage }} style={styles.memberAvatar} /> : <View style={styles.memberAvatarFallback}><Text style={styles.memberInitial}>{initial}</Text></View>}
+      <View style={styles.memberDetails}>
+        <Text numberOfLines={1} style={styles.memberName}>{member.name || 'Unnamed member'}</Text>
+        <Text numberOfLines={1} style={styles.memberRole}>{member.role || member.email || 'Team member'}</Text>
+      </View>
+      <Text style={styles.chevron}>›</Text>
+    </Pressable>;
+  }
+
+  const unassignedMembers = members.filter((member) => !member.team);
 
   return <View style={[styles.screen, { paddingTop: insets.top }]}>
     <View style={styles.header}>
       <Pressable accessibilityRole="button" accessibilityLabel="Back to content" style={styles.backButton} onPress={() => router.back()}><Text style={styles.backGlyph}>‹</Text></Pressable>
-      <View style={styles.headerCopy}><Text style={styles.eyebrow}>CONTENT · TEAM MANAGEMENT</Text><Text style={styles.title}>Teams</Text></View>
-      <View style={styles.countBadge}><Text style={styles.countText}>{teams.length}</Text></View>
+      <View style={styles.headerCopy}><Text style={styles.eyebrow}>CONTENT · TEAM MANAGEMENT</Text><Text style={styles.title}>Teams & members</Text></View>
+      <View style={styles.countBadge}><Text style={styles.countText}>{members.length}</Text></View>
     </View>
     <ScrollView contentContainerStyle={[styles.list, { paddingBottom: 105 + insets.bottom }]} refreshControl={<RefreshControl refreshing={refreshing} onRefresh={() => { setRefreshing(true); void loadTeams(); }} tintColor="#658B4F" />}>
       {loading && <View style={styles.state}><ActivityIndicator color="#658B4F" /><Text style={styles.muted}>Loading teams…</Text></View>}
       {!loading && Boolean(error) && <View style={styles.messageCard}><Text style={styles.errorTitle}>Teams could not load</Text><Text style={styles.muted}>{error}</Text></View>}
-      {!loading && !error && <Pressable accessibilityRole="button" onPress={() => setCreateVisible(true)} style={styles.createCard}>
-        <View style={styles.createIcon}><Text style={styles.createIconText}>＋</Text></View><View style={styles.teamDetails}><Text style={styles.createTitle}>Create a team</Text><Text style={styles.teamDescription}>Add a new team to this site.</Text></View><Text style={styles.chevron}>›</Text>
+      {!loading && !error && <Pressable accessibilityRole="button" onPress={() => router.push('/content/team/new')} style={styles.createCard}>
+        <View style={styles.createIcon}><Text style={styles.createIconText}>＋</Text></View><View style={styles.groupCopy}><Text style={styles.createTitle}>Create a team</Text><Text style={styles.groupDescription}>Add a new team to this site.</Text></View><Text style={styles.chevron}>›</Text>
       </Pressable>}
-      {!loading && !error && teams.map((team) => <Pressable key={team.slug} onPress={() => router.push(`/content/team/groups/${encodeURIComponent(team.slug)}`)} style={styles.teamCard}>
-        <View style={styles.teamIcon}><Text style={styles.teamInitial}>{team.name?.slice(0, 1).toUpperCase() || 'T'}</Text></View>
-        <View style={styles.teamDetails}>
-          <Text style={styles.teamName}>{team.name || 'Untitled team'}</Text>
-          <Text numberOfLines={1} style={styles.teamDescription}>{team.description || `${memberCount(team.slug)} members`}</Text>
-        </View>
-        <Text style={styles.memberCount}>{memberCount(team.slug)}</Text><Text style={styles.chevron}>›</Text>
-      </Pressable>)}
+      {!loading && !error && teams.map((team) => {
+        const teamMembers = members.filter((member) => member.team === team.slug);
+        return <View key={team.slug} style={styles.groupSection}>
+          <Pressable accessibilityRole="button" onPress={() => openGroup(team)} style={styles.groupHeader}>
+            <View style={styles.groupIcon}><Text style={styles.groupInitial}>{team.name?.slice(0, 1).toUpperCase() || 'T'}</Text></View>
+            <View style={styles.groupCopy}><Text style={styles.groupTitle}>{team.name || 'Untitled team'}</Text><Text style={styles.groupDescription}>{team.description || 'No description has been added.'}</Text></View>
+            <Text style={styles.chevron}>›</Text>
+          </Pressable>
+          <View style={styles.memberList}>
+            {teamMembers.length ? teamMembers.map(renderMember) : <View style={styles.emptyMembers}><Text style={styles.muted}>No members in this team yet.</Text></View>}
+          </View>
+        </View>;
+      })}
       {!loading && !error && teams.length === 0 && <View style={styles.messageCard}><Text style={styles.muted}>Teams created for this project will appear here.</Text></View>}
+      {!loading && !error && unassignedMembers.length > 0 && <View style={styles.groupSection}>
+        <View style={styles.groupHeader}><View style={styles.groupIcon}><Text style={styles.groupInitial}>＋</Text></View><View style={styles.groupCopy}><Text style={styles.groupTitle}>Unassigned members</Text><Text style={styles.groupDescription}>Members not assigned to a team.</Text></View></View>
+        <View style={styles.memberList}>{unassignedMembers.map(renderMember)}</View>
+      </View>}
     </ScrollView>
-    <Modal visible={createVisible} transparent animationType="slide" onRequestClose={() => setCreateVisible(false)}>
-      <View style={styles.modalShade}><View style={styles.modalCard}><Text style={styles.modalTitle}>Create a team</Text>
-        <Text style={styles.modalLabel}>Team name</Text><TextInput value={teamName} onChangeText={setTeamName} placeholder="Team name" placeholderTextColor="#8A9894" style={styles.input} />
-        <Text style={styles.modalLabel}>Description</Text><TextInput value={teamDescription} onChangeText={setTeamDescription} placeholder="Description" placeholderTextColor="#8A9894" multiline style={[styles.input, styles.multiline]} />
-        <Pressable disabled={saving || !teamName.trim()} style={[styles.submitButton, (saving || !teamName.trim()) && styles.disabled]} onPress={() => void createTeam()}><Text style={styles.submitText}>{saving ? 'Creating…' : 'Create team'}</Text></Pressable>
-        <Pressable style={styles.cancelButton} onPress={() => setCreateVisible(false)}><Text style={styles.cancelText}>Cancel</Text></Pressable>
-      </View></View>
-    </Modal>
     <BottomNavigation active="content" />
   </View>;
 }
@@ -106,36 +108,33 @@ const styles = StyleSheet.create({
   backGlyph: { color: '#173D35', fontSize: 31, lineHeight: 34, marginTop: -3 },
   headerCopy: { flex: 1 },
   eyebrow: { color: '#658B4F', fontSize: 9, fontWeight: '800', letterSpacing: 1.1 },
-  title: { color: '#173D35', fontSize: 24, fontWeight: '800', marginTop: 3 },
+  title: { color: '#173D35', fontSize: 22, fontWeight: '800', marginTop: 3 },
   countBadge: { minWidth: 34, height: 34, borderRadius: 12, backgroundColor: '#E5EDDF', alignItems: 'center', justifyContent: 'center', paddingHorizontal: 8 },
   countText: { color: '#658B4F', fontSize: 13, fontWeight: '800' },
-  list: { paddingHorizontal: 20, paddingTop: 11, gap: 10 },
-  createCard: { minHeight: 76, flexDirection: 'row', alignItems: 'center', gap: 12, padding: 14, backgroundColor: '#FFFFFF', borderWidth: 1, borderColor: '#C9D9C2', borderStyle: 'dashed', borderRadius: 18 },
-  createIcon: { width: 42, height: 42, borderRadius: 14, backgroundColor: '#E5EDDF', alignItems: 'center', justifyContent: 'center' },
+  list: { paddingHorizontal: 20, paddingTop: 11, gap: 16 },
+  createCard: { minHeight: 68, flexDirection: 'row', alignItems: 'center', gap: 12, padding: 12, backgroundColor: '#FFFFFF', borderWidth: 1, borderColor: '#C9D9C2', borderStyle: 'dashed', borderRadius: 17 },
+  createIcon: { width: 40, height: 40, borderRadius: 13, backgroundColor: '#E5EDDF', alignItems: 'center', justifyContent: 'center' },
   createIconText: { color: '#658B4F', fontSize: 23, lineHeight: 26 },
-  createTitle: { color: '#173D35', fontSize: 14, fontWeight: '700' },
-  teamCard: { minHeight: 76, flexDirection: 'row', alignItems: 'center', gap: 12, padding: 14, backgroundColor: '#FFFFFF', borderWidth: 1, borderColor: '#E5EAE6', borderRadius: 18 },
-  teamIcon: { width: 42, height: 42, borderRadius: 14, backgroundColor: '#E5EDDF', alignItems: 'center', justifyContent: 'center' },
-  teamInitial: { color: '#658B4F', fontSize: 17, fontWeight: '800' },
-  teamDetails: { flex: 1 },
-  teamName: { color: '#173D35', fontSize: 14, fontWeight: '700' },
-  teamDescription: { color: '#70817C', fontSize: 11, marginTop: 4 },
-  memberCount: { color: '#658B4F', fontSize: 11, fontWeight: '700' },
-  chevron: { color: '#70817C', fontSize: 23, paddingHorizontal: 2 },
+  createTitle: { color: '#173D35', fontSize: 13, fontWeight: '700' },
+  groupSection: { gap: 8 },
+  groupHeader: { minHeight: 76, flexDirection: 'row', alignItems: 'center', gap: 12, padding: 14, backgroundColor: '#FFFFFF', borderWidth: 1, borderColor: '#E5EAE6', borderRadius: 18 },
+  groupIcon: { width: 42, height: 42, borderRadius: 14, backgroundColor: '#E5EDDF', alignItems: 'center', justifyContent: 'center' },
+  groupInitial: { color: '#658B4F', fontSize: 17, fontWeight: '800' },
+  groupCopy: { flex: 1 },
+  groupTitle: { color: '#173D35', fontSize: 14, fontWeight: '800' },
+  groupDescription: { color: '#70817C', fontSize: 11, lineHeight: 16, marginTop: 4 },
+  memberList: { gap: 7, paddingLeft: 12 },
+  memberCard: { minHeight: 63, flexDirection: 'row', alignItems: 'center', gap: 11, paddingHorizontal: 12, paddingVertical: 10, backgroundColor: '#FFFFFF', borderWidth: 1, borderColor: '#E5EAE6', borderRadius: 15 },
+  memberAvatar: { width: 38, height: 38, borderRadius: 13, backgroundColor: '#E5EDDF' },
+  memberAvatarFallback: { width: 38, height: 38, borderRadius: 13, backgroundColor: '#E5EDDF', alignItems: 'center', justifyContent: 'center' },
+  memberInitial: { color: '#658B4F', fontSize: 14, fontWeight: '800' },
+  memberDetails: { flex: 1 },
+  memberName: { color: '#173D35', fontSize: 13, fontWeight: '700' },
+  memberRole: { color: '#70817C', fontSize: 10, marginTop: 4 },
+  chevron: { color: '#70817C', fontSize: 22, paddingHorizontal: 2 },
+  emptyMembers: { backgroundColor: '#FFFFFF', borderWidth: 1, borderColor: '#E5EAE6', borderStyle: 'dashed', borderRadius: 15, padding: 14 },
   state: { alignItems: 'center', gap: 10, paddingVertical: 40 },
   muted: { color: '#70817C', fontSize: 12, lineHeight: 18, textAlign: 'center' },
   messageCard: { alignItems: 'center', backgroundColor: '#FFFFFF', borderWidth: 1, borderColor: '#E5EAE6', borderRadius: 18, padding: 21 },
   errorTitle: { color: '#B91C1C', fontSize: 14, fontWeight: '800', marginBottom: 6 },
-  emptyTitle: { color: '#173D35', fontSize: 14, fontWeight: '800', marginBottom: 6 },
-  modalShade: { flex: 1, backgroundColor: 'rgba(16,24,40,0.42)', justifyContent: 'flex-end' },
-  modalCard: { backgroundColor: '#F6F8F6', padding: 20, borderTopLeftRadius: 24, borderTopRightRadius: 24 },
-  modalTitle: { color: '#173D35', fontSize: 20, fontWeight: '800', marginBottom: 16 },
-  modalLabel: { color: '#70817C', fontSize: 11, fontWeight: '700', marginBottom: 6 },
-  input: { minHeight: 48, borderRadius: 13, borderColor: '#E5EAE6', borderWidth: 1, backgroundColor: '#FFFFFF', color: '#173D35', paddingHorizontal: 13, paddingVertical: 11, fontSize: 14, marginBottom: 13 },
-  multiline: { height: 90, textAlignVertical: 'top' },
-  submitButton: { minHeight: 48, borderRadius: 14, backgroundColor: '#658B4F', alignItems: 'center', justifyContent: 'center' },
-  submitText: { color: '#FFFFFF', fontSize: 13, fontWeight: '800' },
-  disabled: { opacity: 0.6 },
-  cancelButton: { padding: 12, alignItems: 'center' },
-  cancelText: { color: '#70817C', fontWeight: '700' },
 });

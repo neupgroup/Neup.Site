@@ -1,6 +1,6 @@
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { ActivityIndicator, Image, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, Alert, Image, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import BottomNavigation from '../../../../components/BottomNavigation';
 import useSiteApi from '../../../../hooks/useSiteApi';
@@ -13,6 +13,8 @@ type Member = {
   status?: string | null;
   displayImage?: string | null;
   bio?: string | null;
+  description?: string | null;
+  phone?: string | null;
   team?: string | null;
 };
 
@@ -26,6 +28,7 @@ export default function TeamMemberDetailPage() {
   const [member, setMember] = useState<Member | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
+  const [deleting, setDeleting] = useState(false);
   const initials = useMemo(() => (member?.name || '?').trim().slice(0, 1).toUpperCase(), [member?.name]);
 
   /** Loads the project-scoped member by its public slug--id reference. */
@@ -46,8 +49,30 @@ export default function TeamMemberDetailPage() {
   useEffect(() => { void loadMember(); }, [loadMember]);
   useEffect(() => { if (apiError) { setError(apiError); setLoading(false); } }, [apiError]);
 
+  /** Confirms and removes the member through the project-scoped members API. */
+  function confirmDropMember() {
+    if (!member || !slug || deleting) return;
+    Alert.alert('Drop this member?', `${member.name || 'This member'} will be removed from the site.`, [
+      { text: 'Cancel', style: 'cancel' },
+      { text: 'Drop member', style: 'destructive', onPress: () => { void dropMember(); } },
+    ]);
+  }
+
+  /** Deletes the member and returns to the member's team or team list. */
+  async function dropMember() {
+    if (!slug) return;
+    setDeleting(true);
+    try {
+      await request(`/members/${encodeURIComponent(slug)}`, { method: 'DELETE' });
+      router.replace(member?.team ? `/content/team/group/${encodeURIComponent(member.team)}` : '/content/team');
+    } catch (cause) {
+      Alert.alert('Could not drop member', cause instanceof Error ? cause.message : 'Please try again.');
+      setDeleting(false);
+    }
+  }
+
   const rows = member ? [
-    ['Email', member.email], ['Role', member.role], ['Status', member.status],
+    ['Email', member.email], ['Phone', member.phone], ['Role', member.role], ['Status', member.status],
   ].filter((row): row is [string, string] => Boolean(row[1])) : [];
 
   return <View style={[styles.screen, { paddingTop: insets.top }]}>
@@ -63,15 +88,19 @@ export default function TeamMemberDetailPage() {
           {member.displayImage ? <Image source={{ uri: member.displayImage }} style={styles.avatar} /> : <View style={styles.avatar}><Text style={styles.avatarText}>{initials}</Text></View>}
           <Text style={styles.name}>{member.name || 'Unnamed member'}</Text>
           {member.role ? <Text style={styles.role}>{member.role}</Text> : null}
-          {member.team ? <Pressable accessibilityRole="link" onPress={() => router.push(`/content/team/groups/${encodeURIComponent(member.team!)}`)} style={styles.teamChip}><Text style={styles.teamChipText}>View team group</Text><Text style={styles.teamChevron}>›</Text></Pressable> : <Text style={styles.noTeam}>Not assigned to a team</Text>}
+          {member.team ? <Pressable accessibilityRole="link" onPress={() => router.push(`/content/team/group/${encodeURIComponent(member.team!)}`)} style={styles.teamChip}><Text style={styles.teamChipText}>View team group</Text><Text style={styles.teamChevron}>›</Text></Pressable> : <Text style={styles.noTeam}>Not assigned to a team</Text>}
         </View>
-        {member.bio ? <View style={styles.detailsCard}><Text style={styles.sectionTitle}>About</Text><Text style={styles.bio}>{member.bio}</Text></View> : null}
+        {member.description || member.bio ? <View style={styles.detailsCard}><Text style={styles.sectionTitle}>About</Text><Text style={styles.bio}>{member.description || member.bio}</Text></View> : null}
         <View style={styles.detailsCard}>
           <Text style={styles.sectionTitle}>Details</Text>
           {rows.length ? rows.map(([label, value], index) => <View key={label} style={[styles.detailRow, index === rows.length - 1 && styles.detailRowLast]}>
             <Text style={styles.detailLabel}>{label}</Text><Text style={styles.detailValue}>{value}</Text>
           </View>) : <Text style={styles.muted}>No additional member details.</Text>}
         </View>
+        <Pressable accessibilityRole="button" onPress={() => router.push(`/content/team/members/${encodeURIComponent(member.slug)}/edit`)} style={styles.editButton}><Text style={styles.editButtonText}>Edit member</Text></Pressable>
+        <Pressable accessibilityRole="button" accessibilityLabel="Drop member from this site" disabled={deleting} style={[styles.dropButton, deleting && styles.dropButtonDisabled]} onPress={confirmDropMember}>
+          <Text style={styles.dropButtonText}>{deleting ? 'Dropping member…' : 'Drop member'}</Text>
+        </Pressable>
       </>}
     </ScrollView>
     <BottomNavigation active="content" />
@@ -96,6 +125,8 @@ const styles = StyleSheet.create({
   teamChipText: { color: '#658B4F', fontSize: 10, fontWeight: '700' },
   teamChevron: { color: '#658B4F', fontSize: 15, marginTop: -1 },
   noTeam: { color: '#70817C', fontSize: 10, marginTop: 13 },
+  editButton: { minHeight: 46, borderRadius: 14, backgroundColor: '#FFFFFF', borderWidth: 1, borderColor: '#D8E2D5', alignItems: 'center', justifyContent: 'center' },
+  editButtonText: { color: '#466C3D', fontSize: 13, fontWeight: '800' },
   detailsCard: { backgroundColor: '#FFFFFF', borderWidth: 1, borderColor: '#E5EAE6', borderRadius: 18, paddingHorizontal: 16, paddingTop: 15, paddingBottom: 13 },
   sectionTitle: { color: '#173D35', fontSize: 14, fontWeight: '800', marginBottom: 7 },
   bio: { color: '#70817C', fontSize: 12, lineHeight: 18 },
@@ -107,4 +138,7 @@ const styles = StyleSheet.create({
   muted: { color: '#70817C', fontSize: 12, lineHeight: 18, textAlign: 'center' },
   messageCard: { alignItems: 'center', backgroundColor: '#FFFFFF', borderWidth: 1, borderColor: '#E5EAE6', borderRadius: 18, padding: 20 },
   errorTitle: { color: '#B91C1C', fontSize: 14, fontWeight: '800', marginBottom: 6 },
+  dropButton: { minHeight: 48, borderRadius: 14, backgroundColor: '#FFFFFF', borderWidth: 1, borderColor: '#F3C6C6', alignItems: 'center', justifyContent: 'center' },
+  dropButtonDisabled: { opacity: 0.6 },
+  dropButtonText: { color: '#B91C1C', fontSize: 13, fontWeight: '700' },
 });

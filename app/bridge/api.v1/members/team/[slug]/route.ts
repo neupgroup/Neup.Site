@@ -38,7 +38,9 @@ export async function PATCH(request: Request, context: Context) {
   try {
     const body = await request.json();
     const result = await updateTeam(resolved.reference.id, body);
-    return NextResponse.json(result, { status: result.success ? 200 : 400 });
+    if (!result.success) return NextResponse.json(result, { status: 400 });
+    const updated = await (await import('@neup/core/database/prisma')).prisma.team.findFirst({ where: { id: resolved.reference.id, assetId: resolved.access.projectId }, select: { id: true, slug: true } });
+    return NextResponse.json({ ...result, data: updated ? { slug: `${updated.slug}--${updated.id}` } : undefined }, { status: 200 });
   } catch {
     return NextResponse.json({ success: false, error: 'Invalid request body.' }, { status: 400 });
   }

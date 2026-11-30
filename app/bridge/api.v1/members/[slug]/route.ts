@@ -6,8 +6,9 @@ import { prisma as db } from '@neup/core/database/prisma';
 type Context = { params: Promise<{ slug: string }> };
 
 function apiMember(member: Record<string, unknown>) {
-  const { id, imageUrl, slug, teamId: _teamId, assetId: _assetId, permissions: _permissions, ...record } = member as Record<string, unknown> & { id?: string; imageUrl?: string | null; slug?: string };
-  return { ...record, slug: `${slug}--${id}`, displayImage: imageUrl ?? null };
+  const { id, imageUrl, slug, teamId: _teamId, assetId: _assetId, permissions, ...record } = member as Record<string, unknown> & { id?: string; imageUrl?: string | null; slug?: string };
+  const details = permissions && typeof permissions === 'object' && !Array.isArray(permissions) ? permissions as Record<string, unknown> : {};
+  return { ...record, phone: details.phone ?? null, description: details.description ?? null, slug: `${slug}--${id}`, displayImage: imageUrl ?? null };
 }
 
 function parseMemberReference(reference: string) {
@@ -51,6 +52,15 @@ export async function PATCH(request: Request, context: Context) {
     }
     const existing = await getMember(reference.id);
     if (!existing.success || existing.member?.slug !== reference.slug) return NextResponse.json({ success: false, error: 'Member not found.' }, { status: 404 });
+    const profileDetails = {
+      ...(existing.member.permissions && typeof existing.member.permissions === 'object' && !Array.isArray(existing.member.permissions) ? existing.member.permissions as Record<string, unknown> : {}),
+      ...(body.permissions && typeof body.permissions === 'object' && !Array.isArray(body.permissions) ? body.permissions : {}),
+      ...(typeof body.phone === 'string' ? { phone: body.phone.trim() } : {}),
+      ...(typeof body.description === 'string' ? { description: body.description.trim() } : {}),
+    };
+    if (Object.keys(profileDetails).length) body.permissions = profileDetails;
+    delete body.phone;
+    delete body.description;
     if (body.team !== undefined) {
       if (body.team === null || body.team === '') body.teamId = null;
       else if (typeof body.team === 'string') {
@@ -65,7 +75,9 @@ export async function PATCH(request: Request, context: Context) {
       delete body.team;
     }
     const result = await updateMember(reference.id, body);
-    return NextResponse.json(result, { status: result.success ? 200 : 400 });
+    if (!result.success) return NextResponse.json(result, { status: 400 });
+    const updated = await db.member.findFirst({ where: { id: reference.id, assetId: access.projectId }, select: { id: true, slug: true } });
+    return NextResponse.json({ ...result, data: updated ? { slug: `${updated.slug}--${updated.id}` } : undefined }, { status: 200 });
   } catch {
     return NextResponse.json({ success: false, error: 'Invalid request body.' }, { status: 400 });
   }
