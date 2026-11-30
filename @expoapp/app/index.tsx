@@ -637,7 +637,7 @@ export default function SiteManagerHome() {
   return (
     <View style={[styles.screen, { paddingTop: insets.top }]}>
       <View style={styles.header}>
-        <View><Text style={styles.brandEyebrow}>NEUP · SITE TOOLS</Text><Text style={styles.headerTitle}>{heading}</Text></View>
+        <View><Text style={styles.brandEyebrow}>Neup.Sites</Text><Text style={styles.headerTitle}>{heading}</Text></View>
         <View style={styles.headerActions}>
           <Pressable accessibilityRole="button" accessibilityLabel="Open profile" style={styles.headerAction} onPress={() => router.push('/profile')}><Text style={styles.headerActionText}>☺</Text></Pressable>
           <Pressable accessibilityRole="button" accessibilityLabel="Settings" style={styles.headerAction} onPress={() => setSection('settings')}><Text style={styles.headerActionText}>⚙</Text></Pressable>
