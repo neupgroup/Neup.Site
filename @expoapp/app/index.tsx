@@ -1,6 +1,8 @@
 import * as SecureStore from 'expo-secure-store';
-import { useRouter } from 'expo-router';
+import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useAuthSession } from '@neup/auth/AuthSessionProvider';
+import appInfo from '@base/appinfo.json';
+import BottomNavigation from '../components/BottomNavigation';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   ActivityIndicator,
@@ -20,7 +22,8 @@ import {
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 type Section = 'sites' | 'teams' | 'blogs' | 'redirects' | 'jobs' | 'settings';
-type Site = { id: string; name: string; logoUrl?: string | null; description?: string | null; isDefault?: boolean };
+type Site = { id: string; name: string; logoUrl?: string | null; description?: string | null; isDefault?: boolean; url?: string | null; domains?: unknown };
+type SiteHealth = { total: number; live: number; checkedAt: Date | null; loading: boolean; error: string };
 type Entry = Record<string, unknown> & { slug?: string; id?: string; name?: string; title?: string; status?: string; team?: string | null };
 type Field = { name: string; label: string; multiline?: boolean; value?: string };
 type RequestOptions = { method?: string; body?: unknown; site?: string; projectList?: boolean };
@@ -32,13 +35,9 @@ const COLORS = {
   textMuted: '#70817C', border: '#E5EAE6', primary: '#658B4F', primarySoft: '#E5EDDF',
   success: '#4D7B50', danger: '#B91C1C',
 };
-const NAV_ITEMS: { key: Section; label: string; icon: string }[] = [
-  { key: 'sites', label: 'Sites', icon: '⌂' },
-  { key: 'teams', label: 'Teams', icon: '♙' },
-  { key: 'blogs', label: 'Blogs', icon: '▤' },
-  { key: 'redirects', label: 'Redirects', icon: '↗' },
-  { key: 'jobs', label: 'Jobs', icon: '▣' },
-];
+const SECTION_LABELS: Partial<Record<Section, string>> = {
+  sites: 'Home', teams: 'Teams', blogs: 'Blogs', redirects: 'Redirects', jobs: 'Jobs', settings: 'Settings',
+};
 
 /** Applies the app's Outfit font face while preserving style-defined weights. */
 function Text(props: TextProps) {
@@ -66,6 +65,28 @@ function teamBoardPayload(teams: Entry[], members: Entry[]) {
 /** Strips trailing slashes and protocol path noise from the configured server URL. */
 function normalizeBaseUrl(value: string) {
   return value.trim().replace(/\/+$/, '');
+}
+
+/** Collects configured production and project URLs without exposing project details in Home. */
+function getSiteUrls(projects: Site[]) {
+  const urls = new Set<string>();
+  projects.forEach((project) => {
+    if (project.url) urls.add(project.url);
+    if (project.domains && typeof project.domains === 'object') {
+      Object.values(project.domains as Record<string, unknown>).forEach((entry) => {
+      if (typeof entry === 'string') urls.add(entry);
+        else if (entry && typeof entry === 'object') {
+          const record = entry as Record<string, unknown>;
+          if (typeof record.url === 'string') urls.add(record.url);
+          else if (typeof record.domain === 'string') urls.add(record.domain);
+        }
+      });
+    }
+  });
+  return Array.from(urls).map((value) => {
+    const trimmed = value.trim();
+    return /^https?:\/\//i.test(trimmed) ? trimmed : `https://${trimmed}`;
+  }).filter((url) => /^https?:\/\//i.test(url));
 }
 
 /** Sends authenticated requests to the selected site's bridge API. */
@@ -226,11 +247,14 @@ function DraggableTeamGrip({ teamSlug, onStart, onDrop, dropTargets }: {
 export default function SiteManagerHome() {
   const insets = useSafeAreaInsets();
   const router = useRouter();
+  const routeParams = useLocalSearchParams<{ section?: string; tab?: string }>();
   const { token: authToken, authenticated, loading: authLoading, setToken } = useAuthSession();
   const [section, setSection] = useState<Section>('sites');
   const [baseUrl, setBaseUrl] = useState('');
+  const [connectionLoaded, setConnectionLoaded] = useState(false);
   const token = authToken ?? '';
   const [sites, setSites] = useState<Site[]>([]);
+  const [siteHealth, setSiteHealth] = useState<SiteHealth>({ total: 0, live: 0, checkedAt: null, loading: false, error: '' });
   const [site, setSite] = useState('');
   const [entries, setEntries] = useState<Entry[]>([]);
   const [teamBoard, setTeamBoard] = useState<{ teams: Entry[]; members: Entry[] }>({ teams: [], members: [] });
@@ -250,10 +274,16 @@ export default function SiteManagerHome() {
       SecureStore.getItemAsync('site-manager.base-url'),
       SecureStore.getItemAsync('site-manager.site'),
     ]).then(([savedBaseUrl, savedSite]) => {
-      if (savedBaseUrl) setBaseUrl(savedBaseUrl);
+      setBaseUrl(savedBaseUrl || appInfo.apiBaseUrl);
       if (savedSite) setSite(savedSite);
-    });
+    }).finally(() => setConnectionLoaded(true));
   }, []);
+
+  useEffect(() => {
+    const routeSection = routeParams.section;
+    const validSections: Section[] = ['sites', 'teams', 'blogs', 'redirects', 'jobs', 'settings'];
+    setSection(validSections.includes(routeSection as Section) ? routeSection as Section : 'sites');
+  }, [routeParams.section]);
 
   /** Retrieves every site available to the signed-in account. */
   const loadSites = useCallback(async () => {
@@ -262,6 +292,22 @@ export default function SiteManagerHome() {
     const nextSites = result.projects ?? result.sites ?? [];
     setSites(nextSites);
     if (!site && nextSites[0]) setSite(nextSites[0].id);
+    const urls = getSiteUrls(nextSites);
+    if (!urls.length) {
+      setSiteHealth({ total: 0, live: 0, checkedAt: new Date(), loading: false, error: '' });
+      return;
+    }
+    setSiteHealth((current) => ({ ...current, total: urls.length, loading: true, error: '' }));
+    const checks = await Promise.all(urls.map(async (url) => {
+      try {
+        const response = await fetch(`${normalizeBaseUrl(baseUrl)}${API_PREFIX}/ping?url=${encodeURIComponent(url)}`, { headers: { Accept: 'application/json' } });
+        const payload = await response.json().catch(() => ({}));
+        return response.ok && payload.success === true && typeof payload.status === 'number' && payload.status < 500;
+      } catch {
+        return false;
+      }
+    }));
+    setSiteHealth({ total: urls.length, live: checks.filter(Boolean).length, checkedAt: new Date(), loading: false, error: '' });
   }, [baseUrl, token, site]);
 
   /** Loads the current section's records for the active site. */
@@ -465,38 +511,52 @@ export default function SiteManagerHome() {
 
   /** Renders a site picker or the active management section. */
   function renderBody() {
-    if (!baseUrl || !token) {
-      return <View style={styles.emptyCard}>
-        <Text style={styles.emptyIcon}>✦</Text><Text style={styles.emptyTitle}>Connect your Neup account</Text>
-        <Text style={styles.emptyCopy}>Sign in to your Neup account, then add a site URL to manage sites and content.</Text>
-        <Pressable style={styles.primaryButton} onPress={() => authenticated ? setSection('settings') : router.push('/auth')}><Text style={styles.primaryButtonText}>{authenticated ? 'Set up connection' : 'Sign in to Neup'}</Text></Pressable>
-      </View>;
-    }
+    if (authLoading || !connectionLoaded) return <View style={styles.emptyCard}>
+      <ActivityIndicator color={COLORS.primary} />
+      <Text style={styles.emptyCopy}>Loading your account and site connection…</Text>
+    </View>;
     if (section === 'settings') return <View style={styles.card}>
       <Text style={styles.cardTitle}>API connection</Text>
-      <Text style={styles.cardCopy}>{authenticated ? 'Your Neup sign-in is secured by the shared account flow. This URL is saved on this device.' : 'Sign in through Neup to manage your sites.'}</Text>
-      <Pressable style={styles.secondaryButton} onPress={() => setSheet({ title: 'Connect account', submitLabel: 'Save connection', fields: [
-        { name: 'baseUrl', label: 'Site URL', value: baseUrl },
-      ], save: saveConnection })}><Text style={styles.secondaryButtonText}>Edit connection</Text></Pressable>
-      <Pressable style={styles.textButton} onPress={() => Alert.alert('Sign out?', 'You can sign in again at any time.', [
+      {!authenticated || !token ? <>
+        <Text style={styles.cardCopy}>Sign in with your Neup account before connecting a site API.</Text>
+        <Pressable style={styles.primaryButton} onPress={() => router.push('/auth')}><Text style={styles.primaryButtonText}>Sign in to Neup</Text></Pressable>
+      </> : <>
+        <Text style={styles.cardCopy}>Your Neup sign-in is secured by the shared account flow. Enter the URL for the site API that manages your projects and content.</Text>
+        <Pressable style={styles.secondaryButton} onPress={() => setSheet({ title: 'Connect site API', submitLabel: 'Save connection', fields: [
+          { name: 'baseUrl', label: 'Site API URL', value: baseUrl },
+        ], save: saveConnection })}><Text style={styles.secondaryButtonText}>{baseUrl ? 'Edit site API URL' : 'Connect site API'}</Text></Pressable>
+      </>}
+      {authenticated && <Pressable style={styles.textButton} onPress={() => Alert.alert('Sign out?', 'You can sign in again at any time.', [
         { text: 'Cancel', style: 'cancel' }, { text: 'Sign out', style: 'destructive', onPress: () => {
           void setToken(null); setSection('sites');
         } },
-      ])}><Text style={styles.dangerText}>Disconnect account</Text></Pressable>
+      ])}><Text style={styles.dangerText}>Disconnect account</Text></Pressable>}
     </View>;
-    if (section === 'sites') return <View>
-      <View style={styles.sectionIntro}><Text style={styles.sectionTitle}>Your sites</Text><Text style={styles.sectionCopy}>Choose a workspace or create a new site.</Text></View>
-      {sites.map((item) => <View key={item.id} style={[styles.siteCard, site === item.id && styles.siteCardSelected]}>
-        <Pressable style={styles.siteCardMain} onPress={() => { void selectSite(item.id); setSection('teams'); }}>
-        <View style={styles.siteIcon}><Text style={styles.siteIconText}>{item.name.slice(0, 1).toUpperCase()}</Text></View>
-          <View style={styles.siteDetails}><Text style={styles.recordTitle}>{item.name}</Text><Text style={styles.recordSubtitle}>{item.description || 'Site workspace'}</Text></View>
-          {site === item.id && <Text style={styles.selectedMark}>✓</Text>}
-        </Pressable>
-        <Pressable style={styles.siteEditButton} onPress={() => editSite(item)}><Text style={styles.moreAction}>Edit</Text></Pressable>
-      </View>)}
-      {!sites.length && <View style={styles.emptyInline}><Text style={styles.bodyCopy}>No sites yet. Create your first site to get started.</Text></View>}
-      <Pressable style={styles.primaryButton} onPress={createSite}><Text style={styles.primaryButtonText}>＋ Create a site</Text></Pressable>
+    if (!authenticated || !token) {
+      return <View style={styles.emptyCard}>
+        <Text style={styles.emptyIcon}>✦</Text><Text style={styles.emptyTitle}>Connect your Neup account</Text>
+        <Text style={styles.emptyCopy}>Sign in to your Neup account to access your projects and site management tools.</Text>
+        <Pressable style={styles.primaryButton} onPress={() => router.push('/auth')}><Text style={styles.primaryButtonText}>Sign in to Neup</Text></Pressable>
+      </View>;
+    }
+    if (!baseUrl) return <View style={styles.emptyCard}>
+      <Text style={styles.emptyIcon}>⌂</Text><Text style={styles.emptyTitle}>Connect a site API</Text>
+      <Text style={styles.emptyCopy}>You’re signed in to Neup. Add the site API URL to load your projects and manage content.</Text>
+      <Pressable style={styles.primaryButton} onPress={() => setSection('settings')}><Text style={styles.primaryButtonText}>Set up site connection</Text></Pressable>
     </View>;
+    if (section === 'sites') {
+      const isLive = siteHealth.total > 0 && siteHealth.live === siteHealth.total;
+      const hasFailure = siteHealth.total > 0 && siteHealth.live < siteHealth.total;
+      return <View>
+        <View style={styles.sectionIntro}><Text style={styles.sectionTitle}>Site health</Text><Text style={styles.sectionCopy}>A live check of the URLs configured for your account.</Text></View>
+        <View style={styles.healthCard}>
+          <View style={styles.healthHeading}><View style={[styles.healthDot, isLive && styles.healthDotLive, hasFailure && styles.healthDotDown]} /><Text style={styles.healthTitle}>{siteHealth.loading ? 'Checking sites…' : siteHealth.total === 0 ? 'No site URLs configured' : isLive ? 'All sites are live' : `${siteHealth.live} of ${siteHealth.total} sites live`}</Text></View>
+          {siteHealth.loading ? <ActivityIndicator color={COLORS.primary} style={styles.healthSpinner} /> : <Text style={styles.healthCopy}>{siteHealth.total === 0 ? 'Add a URL to a site in your web dashboard to enable monitoring.' : hasFailure ? 'Some configured URLs did not return HTTP 200.' : 'Every configured URL returned HTTP 200.'}</Text>}
+          {siteHealth.checkedAt && <Text style={styles.healthTimestamp}>Last checked {siteHealth.checkedAt.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })}</Text>}
+          <Pressable style={styles.secondaryButton} disabled={siteHealth.loading} onPress={() => { setRefreshing(true); void loadSites().finally(() => setRefreshing(false)); }}><Text style={styles.secondaryButtonText}>Check again</Text></Pressable>
+        </View>
+      </View>;
+    }
     if (!site) return <View style={styles.emptyCard}><Text style={styles.emptyTitle}>Choose a site first</Text><Pressable onPress={() => setSection('sites')} style={styles.primaryButton}><Text style={styles.primaryButtonText}>Open sites</Text></Pressable></View>;
     if (section === 'teams') return <View>
       <View style={styles.noticeBox}><Text style={styles.noticeText}>Hold a member card, drag it, and release it over a team to move them.</Text></View>
@@ -563,7 +623,8 @@ export default function SiteManagerHome() {
   }
 
   const activeSite = sites.find((item) => item.id === site);
-  const heading = NAV_ITEMS.find((item) => item.key === section)?.label ?? 'Settings';
+  const heading = SECTION_LABELS[section] ?? 'Home';
+  const activeBottomTab = routeParams.tab === 'content' || ['teams', 'blogs', 'redirects', 'jobs'].includes(section) ? 'content' : 'home';
   const openSetup = () => setSheet({ title: 'Connect account', submitLabel: 'Save connection', fields: [
     { name: 'baseUrl', label: 'Site URL', value: baseUrl },
   ], save: saveConnection });
@@ -572,7 +633,10 @@ export default function SiteManagerHome() {
     <View style={[styles.screen, { paddingTop: insets.top }]}>
       <View style={styles.header}>
         <View><Text style={styles.brandEyebrow}>NEUP · SITE TOOLS</Text><Text style={styles.headerTitle}>{heading}</Text></View>
-        <Pressable style={styles.headerAction} onPress={() => setSection('settings')}><Text style={styles.headerActionText}>⚙</Text></Pressable>
+        <View style={styles.headerActions}>
+          <Pressable accessibilityRole="button" accessibilityLabel="Open profile" style={styles.headerAction} onPress={() => router.push('/profile')}><Text style={styles.headerActionText}>☺</Text></Pressable>
+          <Pressable accessibilityRole="button" accessibilityLabel="Settings" style={styles.headerAction} onPress={() => setSection('settings')}><Text style={styles.headerActionText}>⚙</Text></Pressable>
+        </View>
       </View>
       {section !== 'sites' && section !== 'settings' && <Pressable style={styles.activeSiteBar} onPress={() => setSection('sites')}>
         <View style={styles.activeSiteDot} /><Text style={styles.activeSiteName}>{activeSite?.name ?? 'Choose a site'}</Text><Text style={styles.switchHint}>CHANGE  ⌄</Text>
@@ -584,12 +648,7 @@ export default function SiteManagerHome() {
         contentContainerStyle={[styles.content, { paddingBottom: 118 + insets.bottom }]}
         refreshControl={<RefreshControl refreshing={refreshing} onRefresh={() => { setRefreshing(true); if (section === 'sites') void loadSites().finally(() => setRefreshing(false)); else void loadSection(); }} tintColor={COLORS.primary} />}
       >{renderBody()}</ScrollView>
-      <View style={[styles.tabBar, { paddingBottom: Math.max(12, insets.bottom) }]}>
-        {NAV_ITEMS.map((item) => <Pressable key={item.key} style={styles.tabItem} onPress={() => setSection(item.key)}>
-          <View style={[styles.tabIconWrap, section === item.key && styles.tabIconWrapActive]}><Text style={[styles.tabIcon, section === item.key && styles.tabIconActive]}>{item.icon}</Text></View>
-          <Text style={[styles.tabLabel, section === item.key && styles.tabLabelActive]}>{item.label}</Text>
-        </Pressable>)}
-      </View>
+      <BottomNavigation active={activeBottomTab} />
       <EditSheet visible={Boolean(sheet)} title={sheet?.title ?? ''} fields={sheet?.fields ?? []} submitLabel={sheet?.submitLabel ?? 'Save'} onClose={() => setSheet(null)} onSubmit={async (values) => { await sheet?.save(values); }} />
     </View>
   );
@@ -600,6 +659,7 @@ const styles = StyleSheet.create({
   header: { paddingHorizontal: 22, paddingTop: 12, paddingBottom: 18, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   brandEyebrow: { color: COLORS.primary, fontSize: 10, fontWeight: '800', letterSpacing: 1.5 },
   headerTitle: { color: COLORS.text, fontSize: 29, fontWeight: '800', letterSpacing: -0.8, marginTop: 5 },
+  headerActions: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   headerAction: { width: 42, height: 42, borderRadius: 14, backgroundColor: COLORS.surface, borderWidth: 1, borderColor: COLORS.border, alignItems: 'center', justifyContent: 'center' },
   headerActionText: { color: COLORS.text, fontSize: 20 },
   activeSiteBar: { marginHorizontal: 20, marginBottom: 16, borderRadius: 15, paddingVertical: 12, paddingHorizontal: 14, backgroundColor: COLORS.primarySoft, flexDirection: 'row', alignItems: 'center', gap: 9 },
@@ -610,6 +670,15 @@ const styles = StyleSheet.create({
   sectionIntro: { paddingTop: 4, paddingBottom: 5 },
   sectionTitle: { color: COLORS.text, fontSize: 19, fontWeight: '800' },
   sectionCopy: { color: COLORS.textMuted, fontSize: 12, marginTop: 4, lineHeight: 17 },
+  healthCard: { backgroundColor: COLORS.surface, borderColor: COLORS.border, borderWidth: 1, borderRadius: 20, padding: 20, marginTop: 4 },
+  healthHeading: { flexDirection: 'row', alignItems: 'center', gap: 10 },
+  healthDot: { width: 10, height: 10, borderRadius: 6, backgroundColor: COLORS.textMuted },
+  healthDotLive: { backgroundColor: COLORS.success },
+  healthDotDown: { backgroundColor: COLORS.danger },
+  healthTitle: { flex: 1, color: COLORS.text, fontSize: 17, fontWeight: '800' },
+  healthCopy: { color: COLORS.textMuted, fontSize: 13, lineHeight: 19, marginTop: 12 },
+  healthTimestamp: { color: COLORS.textMuted, fontSize: 11, marginTop: 12 },
+  healthSpinner: { alignSelf: 'flex-start', marginTop: 14 },
   card: { backgroundColor: COLORS.surface, borderColor: COLORS.border, borderWidth: 1, borderRadius: 18, padding: 16, marginBottom: 10 },
   cardTop: { flexDirection: 'row', alignItems: 'center', gap: 12 },
   cardTitleWrap: { flex: 1 },
@@ -640,14 +709,6 @@ const styles = StyleSheet.create({
   emptyInline: { backgroundColor: COLORS.surface, borderRadius: 15, borderWidth: 1, borderColor: COLORS.border, padding: 20, alignItems: 'center' },
   bodyCopy: { textAlign: 'center', color: COLORS.textMuted, fontSize: 12, lineHeight: 18 },
   loading: { alignItems: 'center', paddingVertical: 8 },
-  tabBar: { position: 'absolute', left: 0, right: 0, bottom: 0, backgroundColor: COLORS.surface, borderTopWidth: 1, borderTopColor: COLORS.border, paddingTop: 8, paddingHorizontal: 5, flexDirection: 'row', justifyContent: 'space-around' },
-  tabItem: { flex: 1, alignItems: 'center', gap: 4 },
-  tabIconWrap: { height: 29, minWidth: 45, borderRadius: 12, alignItems: 'center', justifyContent: 'center' },
-  tabIconWrapActive: { backgroundColor: COLORS.primarySoft },
-  tabIcon: { fontSize: 19, color: COLORS.textMuted },
-  tabIconActive: { color: COLORS.primary },
-  tabLabel: { color: COLORS.textMuted, fontSize: 9, fontWeight: '700' },
-  tabLabelActive: { color: COLORS.primary },
   modalShade: { flex: 1, backgroundColor: 'rgba(16,24,40,0.42)', justifyContent: 'flex-end' },
   sheet: { maxHeight: '88%', backgroundColor: COLORS.background, padding: 20, borderTopLeftRadius: 24, borderTopRightRadius: 24 },
   sheetGrabber: { width: 42, height: 4, backgroundColor: '#D1D5DB', borderRadius: 5, alignSelf: 'center', marginBottom: 16 },
