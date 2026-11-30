@@ -1,0 +1,15 @@
+{
+  "background": "#F6F8F6",
+  "surface": "#FFFFFF",
+  "surfaceMuted": "#EEF2EF",
+  "text": "#173D35",
+  "textMuted": "#70817C",
+  "border": "#E5EAE6",
+  "primary": "#658B4F",
+  "primarySoft": "#E5EDDF",
+  "success": "#4D7B50",
+  "warning": "#B45309",
+  "danger": "#B91C1C",
+  "radius": { "card": 20, "control": 13, "pill": 999 },
+  "spacing": { "page": 20, "section": 24, "item": 14 }
+}

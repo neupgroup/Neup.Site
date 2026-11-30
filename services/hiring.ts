@@ -27,7 +27,7 @@ export interface JobPosting {
   updatedAt?: string | null;
 }
 
-export async function createJobPosting(data: Partial<Omit<JobPosting, 'id' | 'status'>>): Promise<{ success: boolean; id?: string; slug?: string; error?: string }> {
+export async function createJobPosting(data: Partial<Omit<JobPosting, 'id'>>): Promise<{ success: boolean; id?: string; slug?: string; error?: string }> {
   try {
     const projectId = (await getActiveProjectId({ required: true }))!;
     const now = new Date();
@@ -40,7 +40,7 @@ export async function createJobPosting(data: Partial<Omit<JobPosting, 'id' | 'st
         location: data.location ?? null,
         type: data.type ?? null,
         description: data.description ?? null,
-        status: 'Draft',
+        status: data.status ?? 'Draft',
         qualifications: data.qualifications ? (data.qualifications as any) : undefined,
         salary: data.salary ?? null,
         openings: data.openings ?? null,
@@ -72,7 +72,11 @@ export async function getJobPostings(): Promise<{ success: boolean; postings?: J
       type: (record.type as JobPosting['type']) ?? undefined,
       description: record.description ?? undefined,
       status: record.status as JobPosting['status'],
+      qualifications: (record.qualifications as string[] | null) ?? undefined,
+      salary: record.salary ?? undefined,
+      openings: record.openings ?? undefined,
       createdAt: record.createdAt ? record.createdAt.toISOString() : null,
+      updatedAt: record.updatedAt ? record.updatedAt.toISOString() : null,
     })) as JobPosting[];
     return { success: true, postings };
   } catch (e: any) {

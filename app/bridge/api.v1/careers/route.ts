@@ -46,9 +46,12 @@ export async function GET(request: Request) {
 export async function POST(request: Request) {
   const validation = await requireProject(request);
   if (validation instanceof Response) return validation;
-  if (!validation.authenticated) return NextResponse.json({ success: false, error: 'Authentication token is required.' }, { status: 401 });
+  if (!validation.authenticated || !validation.isAdmin) return NextResponse.json({ success: false, error: 'Site administrator access is required.' }, { status: 403 });
   try {
-    const result = await createJobPosting(await request.json());
+    const body = await request.json();
+    if (typeof body.title !== 'string' || !body.title.trim()) return NextResponse.json({ success: false, error: 'Job title is required.' }, { status: 422 });
+    if (body.status !== undefined && !['Draft', 'Open', 'Closed'].includes(body.status)) return NextResponse.json({ success: false, error: 'Status must be Draft, Open, or Closed.' }, { status: 422 });
+    const result = await createJobPosting(body);
     return NextResponse.json({
       success: result.success,
       data: result.success && result.id && result.slug ? { slug: `${result.slug}--${result.id}` } : undefined,

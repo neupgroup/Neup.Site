@@ -24,8 +24,8 @@
  *   }
  */
 import { NextResponse } from 'next/server';
-import { getArticleByReference } from '@/services/articles';
-import { articleReference } from '@/services/news-reference';
+import { deleteArticle, getArticleByReference, updateArticle } from '@/services/articles';
+import { articleReference, parseArticleReference } from '@/services/news-reference';
 import { logApiError, requireProject } from '../../members/_helpers';
 
 export async function GET(_request: Request, context: { params: Promise<{ slug: string }> }) {
@@ -48,4 +48,35 @@ export async function GET(_request: Request, context: { params: Promise<{ slug: 
     await logApiError('bridge.articles.get-one', error);
     return NextResponse.json({ success: false, error: 'Unable to load article right now.' }, { status: 500 });
   }
+}
+
+/** Updates article fields after validating the site and public article reference. */
+export async function PATCH(request: Request, context: { params: Promise<{ slug: string }> }) {
+  const access = await requireProject(request);
+  if (access instanceof Response) return access;
+  if (!access.authenticated || !access.isAdmin) return NextResponse.json({ success: false, error: 'Site administrator access is required.' }, { status: 403 });
+  const reference = parseArticleReference((await context.params).slug);
+  if (!reference) return NextResponse.json({ success: false, error: 'Article reference must use slug--id.' }, { status: 400 });
+  try {
+    const body = await request.json();
+    const existing = await getArticleByReference((await context.params).slug);
+    if (!existing.success) return NextResponse.json({ success: false, error: 'Article not found.' }, { status: 404 });
+    const result = await updateArticle(reference.id, { ...body, author: body.author ?? body.writtenBy });
+    return NextResponse.json(result, { status: result.success ? 200 : 404 });
+  } catch {
+    return NextResponse.json({ success: false, error: 'Invalid request body.' }, { status: 400 });
+  }
+}
+
+/** Deletes an article after validating the site and public article reference. */
+export async function DELETE(request: Request, context: { params: Promise<{ slug: string }> }) {
+  const access = await requireProject(request);
+  if (access instanceof Response) return access;
+  if (!access.authenticated || !access.isAdmin) return NextResponse.json({ success: false, error: 'Site administrator access is required.' }, { status: 403 });
+  const reference = parseArticleReference((await context.params).slug);
+  if (!reference) return NextResponse.json({ success: false, error: 'Article reference must use slug--id.' }, { status: 400 });
+  const existing = await getArticleByReference((await context.params).slug);
+  if (!existing.success) return NextResponse.json({ success: false, error: 'Article not found.' }, { status: 404 });
+  const result = await deleteArticle(reference.id);
+  return NextResponse.json(result, { status: result.success ? 200 : 404 });
 }

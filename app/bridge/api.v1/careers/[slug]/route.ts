@@ -45,11 +45,15 @@ export async function GET(request: Request, context: Context) {
 export async function PATCH(request: Request, context: Context) {
   const validation = await requireProject(request);
   if (validation instanceof Response) return validation;
-  if (!validation.authenticated) return NextResponse.json({ success: false, error: 'Authentication token is required.' }, { status: 401 });
+  if (!validation.authenticated || !validation.isAdmin) return NextResponse.json({ success: false, error: 'Site administrator access is required.' }, { status: 403 });
   try {
     const reference = parseCareerReference((await context.params).slug);
     if (!reference) return NextResponse.json({ success: false, error: 'Career reference is invalid.' }, { status: 400 });
-    const result = await updateJobPosting(reference.id, await request.json());
+    const existing = await getJobPostingById((await context.params).slug);
+    if (!existing.success) return NextResponse.json({ success: false, error: 'Job posting not found.' }, { status: 404 });
+    const body = await request.json();
+    if (body.status !== undefined && !['Draft', 'Open', 'Closed'].includes(body.status)) return NextResponse.json({ success: false, error: 'Status must be Draft, Open, or Closed.' }, { status: 422 });
+    const result = await updateJobPosting(reference.id, body);
     return NextResponse.json(result, { status: result.success ? 200 : 400 });
   } catch { return NextResponse.json({ success: false, error: 'Invalid request body.' }, { status: 400 }); }
 }
@@ -57,9 +61,11 @@ export async function PATCH(request: Request, context: Context) {
 export async function DELETE(request: Request, context: Context) {
   const validation = await requireProject(request);
   if (validation instanceof Response) return validation;
-  if (!validation.authenticated) return NextResponse.json({ success: false, error: 'Authentication token is required.' }, { status: 401 });
+  if (!validation.authenticated || !validation.isAdmin) return NextResponse.json({ success: false, error: 'Site administrator access is required.' }, { status: 403 });
   const reference = parseCareerReference((await context.params).slug);
   if (!reference) return NextResponse.json({ success: false, error: 'Career reference is invalid.' }, { status: 400 });
+  const existing = await getJobPostingById((await context.params).slug);
+  if (!existing.success) return NextResponse.json({ success: false, error: 'Job posting not found.' }, { status: 404 });
   const result = await deleteJobPosting(reference.id);
   return NextResponse.json(result, { status: result.success ? 200 : 404 });
 }
