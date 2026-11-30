@@ -84,6 +84,15 @@ export default function ProfilePage() {
             <DetailRow label="Session expiry" value={formatDate(profile.expiresOn)} last />
           </View>
 
+          <Pressable accessibilityRole="button" accessibilityLabel="Open projects" style={styles.projectsCard} onPress={() => router.push('/projects')}>
+            <View style={styles.projectsIcon}><Text style={styles.projectsIconText}>▦</Text></View>
+            <View style={styles.projectsDetails}>
+              <Text style={styles.projectsTitle}>Projects</Text>
+              <Text style={styles.projectsCopy}>View projects connected to your Neup account.</Text>
+            </View>
+            <Text style={styles.projectsChevron}>›</Text>
+          </Pressable>
+
           <Pressable accessibilityRole="button" style={styles.signOutButton} onPress={confirmSignOut}>
             <Text style={styles.signOutText}>Sign out</Text>
           </Pressable>
@@ -132,6 +141,13 @@ const styles = StyleSheet.create({
   detailRowLast: { borderBottomWidth: 0 },
   detailLabel: { color: COLORS.textMuted, fontSize: 11 },
   detailValue: { flex: 1, color: COLORS.text, textAlign: 'right', fontSize: 11, fontWeight: '600' },
+  projectsCard: { minHeight: 78, flexDirection: 'row', alignItems: 'center', gap: 13, padding: 14, backgroundColor: COLORS.surface, borderRadius: 18, borderWidth: 1, borderColor: COLORS.border },
+  projectsIcon: { width: 43, height: 43, borderRadius: 14, backgroundColor: COLORS.primarySoft, alignItems: 'center', justifyContent: 'center' },
+  projectsIconText: { color: COLORS.primary, fontSize: 20 },
+  projectsDetails: { flex: 1 },
+  projectsTitle: { color: COLORS.text, fontSize: 14, fontWeight: '700' },
+  projectsCopy: { color: COLORS.textMuted, fontSize: 11, marginTop: 4 },
+  projectsChevron: { color: COLORS.textMuted, fontSize: 24, paddingHorizontal: 3 },
   signOutButton: { minHeight: 48, borderRadius: 14, backgroundColor: COLORS.surface, borderWidth: 1, borderColor: '#F3C6C6', alignItems: 'center', justifyContent: 'center' },
   signOutText: { color: COLORS.danger, fontSize: 13, fontWeight: '700' },
   note: { color: COLORS.textMuted, fontSize: 10, textAlign: 'center' },

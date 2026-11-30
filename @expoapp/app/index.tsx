@@ -1,5 +1,5 @@
 import * as SecureStore from 'expo-secure-store';
-import { useLocalSearchParams, useRouter } from 'expo-router';
+import { useFocusEffect, useLocalSearchParams, useRouter } from 'expo-router';
 import { useAuthSession } from '@neup/auth/AuthSessionProvider';
 import appInfo from '@base/appinfo.json';
 import BottomNavigation from '../components/BottomNavigation';
@@ -23,7 +23,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 type Section = 'sites' | 'teams' | 'blogs' | 'redirects' | 'jobs' | 'settings';
 type Site = { id: string; name: string; logoUrl?: string | null; description?: string | null; isDefault?: boolean; url?: string | null; domains?: unknown };
-type SiteHealth = { total: number; live: number; checkedAt: Date | null; loading: boolean; error: string };
+type SiteHealth = { running: boolean | null; checkedAt: Date | null; loading: boolean };
 type Entry = Record<string, unknown> & { slug?: string; id?: string; name?: string; title?: string; status?: string; team?: string | null };
 type Field = { name: string; label: string; multiline?: boolean; value?: string };
 type RequestOptions = { method?: string; body?: unknown; site?: string; projectList?: boolean };
@@ -68,25 +68,23 @@ function normalizeBaseUrl(value: string) {
 }
 
 /** Collects configured production and project URLs without exposing project details in Home. */
-function getSiteUrls(projects: Site[]) {
-  const urls = new Set<string>();
-  projects.forEach((project) => {
-    if (project.url) urls.add(project.url);
-    if (project.domains && typeof project.domains === 'object') {
-      Object.values(project.domains as Record<string, unknown>).forEach((entry) => {
-      if (typeof entry === 'string') urls.add(entry);
-        else if (entry && typeof entry === 'object') {
-          const record = entry as Record<string, unknown>;
-          if (typeof record.url === 'string') urls.add(record.url);
-          else if (typeof record.domain === 'string') urls.add(record.domain);
-        }
-      });
+function getSiteUrl(project: Site | undefined) {
+  if (!project) return '';
+  const domains = project.domains;
+  if (domains && typeof domains === 'object') {
+    const production = (domains as Record<string, unknown>).production;
+    if (production && typeof production === 'object' && typeof (production as Record<string, unknown>).url === 'string') {
+      return normalizeSiteUrl((production as Record<string, unknown>).url as string);
     }
-  });
-  return Array.from(urls).map((value) => {
-    const trimmed = value.trim();
-    return /^https?:\/\//i.test(trimmed) ? trimmed : `https://${trimmed}`;
-  }).filter((url) => /^https?:\/\//i.test(url));
+    if (production && typeof production === 'string') return normalizeSiteUrl(production);
+  }
+  return normalizeSiteUrl(project.url ?? '');
+}
+
+/** Adds HTTPS to a domain when its project URL omits a protocol. */
+function normalizeSiteUrl(value: string) {
+  const trimmed = value.trim();
+  return trimmed ? (/^https?:\/\//i.test(trimmed) ? trimmed : `https://${trimmed}`) : '';
 }
 
 /** Sends authenticated requests to the selected site's bridge API. */
@@ -254,7 +252,7 @@ export default function SiteManagerHome() {
   const [connectionLoaded, setConnectionLoaded] = useState(false);
   const token = authToken ?? '';
   const [sites, setSites] = useState<Site[]>([]);
-  const [siteHealth, setSiteHealth] = useState<SiteHealth>({ total: 0, live: 0, checkedAt: null, loading: false, error: '' });
+  const [siteHealth, setSiteHealth] = useState<SiteHealth>({ running: null, checkedAt: null, loading: false });
   const [site, setSite] = useState('');
   const [entries, setEntries] = useState<Entry[]>([]);
   const [teamBoard, setTeamBoard] = useState<{ teams: Entry[]; members: Entry[] }>({ teams: [], members: [] });
@@ -285,6 +283,14 @@ export default function SiteManagerHome() {
     setSection(validSections.includes(routeSection as Section) ? routeSection as Section : 'sites');
   }, [routeParams.section]);
 
+  useFocusEffect(useCallback(() => {
+    let active = true;
+    void SecureStore.getItemAsync('site-manager.site').then((savedSite) => {
+      if (active && savedSite) setSite(savedSite);
+    });
+    return () => { active = false; };
+  }, []));
+
   /** Retrieves every site available to the signed-in account. */
   const loadSites = useCallback(async () => {
     if (!baseUrl || !token) return;
@@ -292,22 +298,22 @@ export default function SiteManagerHome() {
     const nextSites = result.projects ?? result.sites ?? [];
     setSites(nextSites);
     if (!site && nextSites[0]) setSite(nextSites[0].id);
-    const urls = getSiteUrls(nextSites);
-    if (!urls.length) {
-      setSiteHealth({ total: 0, live: 0, checkedAt: new Date(), loading: false, error: '' });
+    const selectedSite = nextSites.find((project) => project.id === (site || nextSites[0]?.id));
+    const url = getSiteUrl(selectedSite);
+    if (!url) {
+      setSiteHealth({ running: false, checkedAt: new Date(), loading: false });
       return;
     }
-    setSiteHealth((current) => ({ ...current, total: urls.length, loading: true, error: '' }));
-    const checks = await Promise.all(urls.map(async (url) => {
-      try {
-        const response = await fetch(`${normalizeBaseUrl(baseUrl)}${API_PREFIX}/ping?url=${encodeURIComponent(url)}`, { headers: { Accept: 'application/json' } });
-        const payload = await response.json().catch(() => ({}));
-        return response.ok && payload.success === true && typeof payload.status === 'number' && payload.status < 500;
-      } catch {
-        return false;
-      }
-    }));
-    setSiteHealth({ total: urls.length, live: checks.filter(Boolean).length, checkedAt: new Date(), loading: false, error: '' });
+    setSiteHealth((current) => ({ ...current, loading: true }));
+    let running = false;
+    try {
+      const response = await fetch(`${normalizeBaseUrl(baseUrl)}${API_PREFIX}/ping?url=${encodeURIComponent(url)}`, { headers: { Accept: 'application/json' } });
+      const payload = await response.json().catch(() => ({}));
+      running = response.ok && payload.success === true && typeof payload.status === 'number' && payload.status < 500;
+    } catch {
+      running = false;
+    }
+    setSiteHealth({ running, checkedAt: new Date(), loading: false });
   }, [baseUrl, token, site]);
 
   /** Loads the current section's records for the active site. */
@@ -545,14 +551,12 @@ export default function SiteManagerHome() {
       <Pressable style={styles.primaryButton} onPress={() => setSection('settings')}><Text style={styles.primaryButtonText}>Set up site connection</Text></Pressable>
     </View>;
     if (section === 'sites') {
-      const isLive = siteHealth.total > 0 && siteHealth.live === siteHealth.total;
-      const hasFailure = siteHealth.total > 0 && siteHealth.live < siteHealth.total;
       return <View>
-        <View style={styles.sectionIntro}><Text style={styles.sectionTitle}>Site health</Text><Text style={styles.sectionCopy}>A live check of the URLs configured for your account.</Text></View>
         <View style={styles.healthCard}>
-          <View style={styles.healthHeading}><View style={[styles.healthDot, isLive && styles.healthDotLive, hasFailure && styles.healthDotDown]} /><Text style={styles.healthTitle}>{siteHealth.loading ? 'Checking sites…' : siteHealth.total === 0 ? 'No site URLs configured' : isLive ? 'All sites are live' : `${siteHealth.live} of ${siteHealth.total} sites live`}</Text></View>
-          {siteHealth.loading ? <ActivityIndicator color={COLORS.primary} style={styles.healthSpinner} /> : <Text style={styles.healthCopy}>{siteHealth.total === 0 ? 'Add a URL to a site in your web dashboard to enable monitoring.' : hasFailure ? 'Some configured URLs did not return HTTP 200.' : 'Every configured URL returned HTTP 200.'}</Text>}
-          {siteHealth.checkedAt && <Text style={styles.healthTimestamp}>Last checked {siteHealth.checkedAt.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })}</Text>}
+          {siteHealth.loading ? <ActivityIndicator color={COLORS.primary} size="large" /> : <>
+            <View style={[styles.healthDot, siteHealth.running ? styles.healthDotLive : styles.healthDotDown]} />
+            <Text style={styles.healthTitle}>{siteHealth.running ? 'Site is running' : 'Site is not running'}</Text>
+          </>}
           <Pressable style={styles.secondaryButton} disabled={siteHealth.loading} onPress={() => { setRefreshing(true); void loadSites().finally(() => setRefreshing(false)); }}><Text style={styles.secondaryButtonText}>Check again</Text></Pressable>
         </View>
       </View>;
@@ -560,6 +564,9 @@ export default function SiteManagerHome() {
     if (!site) return <View style={styles.emptyCard}><Text style={styles.emptyTitle}>Choose a site first</Text><Pressable onPress={() => setSection('sites')} style={styles.primaryButton}><Text style={styles.primaryButtonText}>Open sites</Text></Pressable></View>;
     if (section === 'teams') return <View>
       <View style={styles.noticeBox}><Text style={styles.noticeText}>Hold a member card, drag it, and release it over a team to move them.</Text></View>
+      <Pressable accessibilityRole="button" onPress={() => openCreateOrEdit()} style={styles.createCollectionCard}>
+        <View style={styles.createCollectionIcon}><Text style={styles.createCollectionIconText}>＋</Text></View><View style={styles.memberDetails}><Text style={styles.createCollectionTitle}>Create a team</Text><Text style={styles.createCollectionCopy}>Add a new team to this site.</Text></View><Text style={styles.moreAction}>›</Text>
+      </Pressable>
       {teamBoard.teams.map((team, index) => {
         const teamKey = String(team.slug ?? team.id ?? '');
         const members = teamBoard.members.filter((member) => member.team === team.slug);
@@ -578,11 +585,6 @@ export default function SiteManagerHome() {
           {!members.length && <Text style={styles.laneEmpty}>Drop a member here</Text>}
         </View>;
       })}
-      <Pressable style={styles.secondaryButton} onPress={() => setSheet({ title: 'Create a team', submitLabel: 'Create team', fields: [
-        { name: 'name', label: 'Team name' }, { name: 'description', label: 'Description', multiline: true },
-      ], save: async (values) => { await sendRequest(baseUrl, token, { method: 'POST', body: values, site }, endpoint.teams); await loadSection(); } })}>
-        <Text style={styles.secondaryButtonText}>＋ Add team</Text>
-      </Pressable>
       <Text style={styles.smallSectionHeading}>Members not assigned to a team</Text>
       <View ref={(view) => { siteRefs.current.unassigned = view; }} onLayout={() => {
         siteRefs.current.unassigned?.measureInWindow((_x, top, _width, height) => setDropTargets((current) => [
@@ -602,6 +604,9 @@ export default function SiteManagerHome() {
     return <View>
       <View style={styles.sectionIntro}><Text style={styles.sectionTitle}>{section === 'blogs' ? 'Blog posts' : section === 'jobs' ? 'Job postings' : 'Redirects'}</Text>
         <Text style={styles.sectionCopy}>{section === 'blogs' ? 'Write, edit, publish, and remove posts.' : section === 'jobs' ? 'Create openings and manage their status.' : 'Keep old links working on your site.'}</Text></View>
+      {section === 'blogs' && <Pressable accessibilityRole="button" onPress={() => openCreateOrEdit()} style={styles.createCollectionCard}>
+        <View style={styles.createCollectionIcon}><Text style={styles.createCollectionIconText}>＋</Text></View><View style={styles.memberDetails}><Text style={styles.createCollectionTitle}>Write a post</Text><Text style={styles.createCollectionCopy}>Create a new blog article for this site.</Text></View><Text style={styles.moreAction}>›</Text>
+      </Pressable>}
       {entries.map((item, index) => <View key={String(item.slug ?? item.id ?? item.from ?? index)} style={styles.card}>
         <View style={styles.cardTop}><View style={styles.cardTitleWrap}><Text style={styles.recordTitle}>{displayValue(item.title ?? item.name ?? item.from)}</Text>
           <Text style={styles.recordSubtitle}>{displayValue(item.status ?? item.to ?? item.location ?? item.writtenBy)}</Text></View>
@@ -617,7 +622,7 @@ export default function SiteManagerHome() {
         {section === 'jobs' && <Text numberOfLines={2} style={styles.cardCopy}>{[item.type, item.location, item.salary].filter(Boolean).join(' · ') || 'No additional details'}</Text>}
       </View>)}
       {isEmpty && <View style={styles.emptyInline}><Text style={styles.bodyCopy}>Nothing here yet. Add your first {section === 'blogs' ? 'post' : section === 'jobs' ? 'job posting' : 'redirect'}.</Text></View>}
-      {section !== 'redirects' && <Pressable style={styles.primaryButton} onPress={() => openCreateOrEdit()}><Text style={styles.primaryButtonText}>{section === 'blogs' ? '＋ Write a post' : '＋ Post a job'}</Text></Pressable>}
+      {section === 'jobs' && <Pressable style={styles.primaryButton} onPress={() => openCreateOrEdit()}><Text style={styles.primaryButtonText}>＋ Post a job</Text></Pressable>}
       {section === 'redirects' && <Pressable style={styles.primaryButton} onPress={() => openCreateOrEdit()}><Text style={styles.primaryButtonText}>＋ Create redirect</Text></Pressable>}
     </View>;
   }
@@ -670,15 +675,16 @@ const styles = StyleSheet.create({
   sectionIntro: { paddingTop: 4, paddingBottom: 5 },
   sectionTitle: { color: COLORS.text, fontSize: 19, fontWeight: '800' },
   sectionCopy: { color: COLORS.textMuted, fontSize: 12, marginTop: 4, lineHeight: 17 },
-  healthCard: { backgroundColor: COLORS.surface, borderColor: COLORS.border, borderWidth: 1, borderRadius: 20, padding: 20, marginTop: 4 },
-  healthHeading: { flexDirection: 'row', alignItems: 'center', gap: 10 },
-  healthDot: { width: 10, height: 10, borderRadius: 6, backgroundColor: COLORS.textMuted },
+  createCollectionCard: { minHeight: 76, flexDirection: 'row', alignItems: 'center', gap: 12, padding: 14, backgroundColor: COLORS.surface, borderWidth: 1, borderColor: '#C9D9C2', borderStyle: 'dashed', borderRadius: 18, marginBottom: 10 },
+  createCollectionIcon: { width: 42, height: 42, borderRadius: 14, backgroundColor: COLORS.primarySoft, alignItems: 'center', justifyContent: 'center' },
+  createCollectionIconText: { color: COLORS.primary, fontSize: 23, lineHeight: 26 },
+  createCollectionTitle: { color: COLORS.text, fontSize: 14, fontWeight: '700' },
+  createCollectionCopy: { color: COLORS.textMuted, fontSize: 11, marginTop: 4 },
+  healthCard: { backgroundColor: COLORS.surface, borderColor: COLORS.border, borderWidth: 1, borderRadius: 20, padding: 28, marginTop: 4, minHeight: 190, alignItems: 'center', justifyContent: 'center', gap: 12 },
+  healthDot: { width: 14, height: 14, borderRadius: 7, backgroundColor: COLORS.textMuted },
   healthDotLive: { backgroundColor: COLORS.success },
   healthDotDown: { backgroundColor: COLORS.danger },
-  healthTitle: { flex: 1, color: COLORS.text, fontSize: 17, fontWeight: '800' },
-  healthCopy: { color: COLORS.textMuted, fontSize: 13, lineHeight: 19, marginTop: 12 },
-  healthTimestamp: { color: COLORS.textMuted, fontSize: 11, marginTop: 12 },
-  healthSpinner: { alignSelf: 'flex-start', marginTop: 14 },
+  healthTitle: { color: COLORS.text, fontSize: 20, fontWeight: '800', textAlign: 'center' },
   card: { backgroundColor: COLORS.surface, borderColor: COLORS.border, borderWidth: 1, borderRadius: 18, padding: 16, marginBottom: 10 },
   cardTop: { flexDirection: 'row', alignItems: 'center', gap: 12 },
   cardTitleWrap: { flex: 1 },

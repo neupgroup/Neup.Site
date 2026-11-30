@@ -15,6 +15,8 @@ export interface AssetSummary {
   logoUrl: string | null;
   description: string | null;
   isDefault: boolean;
+  url?: string | null;
+  domains?: unknown;
 }
 
 export async function getAssetsForAccount(authToken?: string | null): Promise<{ assets?: AssetSummary[]; error?: string }> {
@@ -57,6 +59,8 @@ export async function getAssetsForAccount(authToken?: string | null): Promise<{ 
           logoUrl: resolveAssetLogoUrl(logoUrl),
           description,
           isDefault: role.asset.id === account?.lastProject,
+          url: role.asset.url,
+          domains: role.asset.domains,
         });
       }
     });
@@ -149,6 +153,8 @@ export async function createAssetForAccount(input: {
         logoUrl: resolveAssetLogoUrl(input.logoUrl, defaultTheme),
         description: input.description?.trim() || null,
         isDefault: false,
+        url: null,
+        domains: null,
       },
     };
   } catch (error: any) {

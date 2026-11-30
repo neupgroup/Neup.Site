@@ -1,5 +1,6 @@
 import * as SecureStore from 'expo-secure-store';
 import { useAuthSession } from '@neup/auth/AuthSessionProvider';
+import { useFocusEffect } from 'expo-router';
 import appInfo from '@base/appinfo.json';
 import { useCallback, useEffect, useState } from 'react';
 
@@ -58,6 +59,14 @@ export default function useSiteApi() {
     });
     return () => { mounted = false; };
   }, [authLoading, authenticated, token]);
+
+  useFocusEffect(useCallback(() => {
+    let mounted = true;
+    void SecureStore.getItemAsync('site-manager.site').then((savedProject) => {
+      if (mounted && savedProject) setProject(savedProject);
+    });
+    return () => { mounted = false; };
+  }, []));
 
   /** Sends an authenticated request scoped to the currently selected project. */
   const request = useCallback(async <T,>(path: string, options: { method?: string; body?: unknown } = {}) => {

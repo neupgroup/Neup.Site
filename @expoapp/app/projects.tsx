@@ -63,13 +63,20 @@ export default function ProjectsPage() {
   const router = useRouter();
   const { token, authenticated } = useAuthSession();
   const [baseUrl, setBaseUrl] = useState('');
+  const [selectedProject, setSelectedProject] = useState('');
   const [projects, setProjects] = useState<Project[]>([]);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
   const [error, setError] = useState('');
 
   useEffect(() => {
-    void SecureStore.getItemAsync('site-manager.base-url').then((savedUrl) => setBaseUrl(savedUrl || appInfo.apiBaseUrl));
+    void Promise.all([
+      SecureStore.getItemAsync('site-manager.base-url'),
+      SecureStore.getItemAsync('site-manager.site'),
+    ]).then(([savedUrl, savedProject]) => {
+      setBaseUrl(savedUrl || appInfo.apiBaseUrl);
+      if (savedProject) setSelectedProject(savedProject);
+    });
   }, []);
 
   /** Loads the project collection and keeps request errors visible on this page. */
@@ -89,6 +96,13 @@ export default function ProjectsPage() {
       setRefreshing(false);
     }
   }, [baseUrl, token]);
+
+  /** Saves the chosen project for all project-scoped API requests in the app. */
+  async function selectProject(projectId: string) {
+    await SecureStore.setItemAsync('site-manager.site', projectId);
+    setSelectedProject(projectId);
+    router.replace('/');
+  }
 
   useEffect(() => { void loadProjects(); }, [loadProjects]);
 
@@ -131,14 +145,15 @@ export default function ProjectsPage() {
           <Pressable style={styles.secondaryButton} onPress={() => { setLoading(true); void loadProjects(); }}><Text style={styles.secondaryButtonText}>Try again</Text></Pressable>
         </View>}
         {!loading && !error && baseUrl && token && projects.map((project, index) => (
-          <View key={project.id || `${project.name}-${index}`} style={styles.projectCard}>
+          <Pressable key={project.id || `${project.name}-${index}`} accessibilityRole="button" accessibilityState={{ selected: selectedProject === project.id }} onPress={() => { void selectProject(project.id); }} style={[styles.projectCard, selectedProject === project.id && styles.projectCardSelected]}>
             <View style={styles.projectIcon}><Text style={styles.projectInitial}>{project.name?.slice(0, 1).toUpperCase() || 'P'}</Text></View>
             <View style={styles.projectDetails}>
               <Text style={styles.projectName}>{project.name || 'Untitled project'}</Text>
               <Text numberOfLines={2} style={styles.projectDescription}>{project.description || 'Neup project'}</Text>
             </View>
             {project.status ? <View style={styles.statusBadge}><Text style={styles.statusText}>{project.status}</Text></View> : null}
-          </View>
+            {selectedProject === project.id && <Text style={styles.selectedMark}>✓</Text>}
+          </Pressable>
         ))}
         {!loading && !error && baseUrl && token && projects.length === 0 && <View style={styles.emptyCard}>
           <Text style={styles.emptyTitle}>No projects yet</Text>
@@ -165,6 +180,7 @@ const styles = StyleSheet.create({
   sectionTitle: { color: COLORS.text, fontSize: 18, fontWeight: '800' },
   sectionCopy: { color: COLORS.textMuted, fontSize: 12, marginTop: 4 },
   projectCard: { backgroundColor: COLORS.surface, borderWidth: 1, borderColor: COLORS.border, borderRadius: 18, padding: 15, flexDirection: 'row', alignItems: 'center', gap: 13 },
+  projectCardSelected: { borderColor: COLORS.primary, backgroundColor: '#F9FCF7' },
   projectIcon: { width: 44, height: 44, borderRadius: 15, backgroundColor: COLORS.primarySoft, alignItems: 'center', justifyContent: 'center' },
   projectInitial: { color: COLORS.primary, fontSize: 17, fontWeight: '800' },
   projectDetails: { flex: 1 },
@@ -172,6 +188,7 @@ const styles = StyleSheet.create({
   projectDescription: { color: COLORS.textMuted, fontSize: 11, lineHeight: 16, marginTop: 4 },
   statusBadge: { backgroundColor: COLORS.surfaceMuted, borderRadius: 9, paddingHorizontal: 8, paddingVertical: 5 },
   statusText: { color: COLORS.textMuted, fontSize: 9, fontWeight: '700', textTransform: 'capitalize' },
+  selectedMark: { color: COLORS.primary, fontSize: 18, fontWeight: '800' },
   centerState: { alignItems: 'center', gap: 10, paddingVertical: 45 },
   stateCopy: { color: COLORS.textMuted, fontSize: 12, lineHeight: 18, textAlign: 'center' },
   emptyCard: { alignItems: 'center', backgroundColor: COLORS.surface, borderWidth: 1, borderColor: COLORS.border, borderRadius: 20, padding: 23, marginTop: 4 },
