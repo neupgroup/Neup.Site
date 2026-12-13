@@ -36,6 +36,14 @@ function formatCurrentPath(path: string | null) {
   return path ? `/${path}` : '@neup/';
 }
 
+// Return the card guide's outer and inner corners for a codebase list item.
+function getCodebaseCardCorners(index: number, cardCount: number) {
+  if (cardCount === 1) return 'rounded-[var(--card-group-radius-outer)]';
+  if (index === 0) return 'rounded-t-[var(--card-group-radius-outer)] rounded-b-[var(--card-group-radius-inner)]';
+  if (index === cardCount - 1) return 'rounded-t-[var(--card-group-radius-inner)] rounded-b-[var(--card-group-radius-outer)]';
+  return 'rounded-[var(--card-group-radius-inner)]';
+}
+
 function Breadcrumbs({
   breadcrumbs,
   onOpen,
@@ -68,21 +76,18 @@ function Breadcrumbs({
 
 function DirectoryCard({
   directory,
-  isFirst,
-  isLast,
+  cornerClass,
   onOpen,
 }: {
   directory: CodebaseDirectoryEntry;
-  isFirst: boolean;
-  isLast: boolean;
+  cornerClass: string;
   onOpen: (path: string) => void;
 }) {
   return (
     <Card
       className={[
-        'w-full cursor-pointer border-border/70 shadow-none transition hover:bg-muted/30',
-        isFirst ? 'rounded-t-md' : 'rounded-t-none',
-        isLast ? 'rounded-b-md' : 'rounded-b-none border-b-0',
+        'w-full cursor-pointer border-0 bg-card text-card-foreground shadow-none transition-colors hover:bg-muted/80',
+        cornerClass,
       ].join(' ')}
       onClick={() => onOpen(directory.path)}
       role="button"
@@ -116,23 +121,20 @@ function DirectoryCard({
 
 function FileCard({
   file,
-  isFirst,
-  isLast,
+  cornerClass,
   onOpen,
   onDelete,
 }: {
   file: CodebaseFileEntry;
-  isFirst: boolean;
-  isLast: boolean;
+  cornerClass: string;
   onOpen: (path: string) => void;
   onDelete: (id: string) => void;
 }) {
   return (
     <Card
       className={[
-        'w-full cursor-pointer border-border/70 shadow-none transition hover:bg-muted/30',
-        isFirst ? 'rounded-t-md' : 'rounded-t-none',
-        isLast ? 'rounded-b-md' : 'rounded-b-none border-b-0',
+        'w-full cursor-pointer border-0 bg-card text-card-foreground shadow-none transition-colors hover:bg-muted/80',
+        cornerClass,
       ].join(' ')}
       onClick={() => onOpen(file.path)}
       role="button"
@@ -175,20 +177,17 @@ function FileCard({
 
 function UploadCard({
   href,
-  isFirst,
-  isLast,
+  cornerClass,
 }: {
   href: string;
-  isFirst: boolean;
-  isLast: boolean;
+  cornerClass: string;
 }) {
   return (
     <Link
       href={href}
       className={[
-        'block w-full rounded-lg border border-border/70 bg-card text-card-foreground shadow-none transition hover:bg-muted/30',
-        isFirst ? 'rounded-t-md' : 'rounded-t-none',
-        isLast ? 'rounded-b-md' : 'rounded-b-none border-b-0',
+        'block w-full bg-card text-card-foreground shadow-none transition-colors hover:bg-muted/80',
+        cornerClass,
       ].join(' ')}
     >
       <div className="flex items-center justify-between gap-4 p-4">
@@ -208,12 +207,10 @@ function UploadCard({
 }
 
 function NewFolderCard({
-  isFirst,
-  isLast,
+  cornerClass,
   onClick,
 }: {
-  isFirst: boolean;
-  isLast: boolean;
+  cornerClass: string;
   onClick: () => void;
 }) {
   return (
@@ -221,9 +218,8 @@ function NewFolderCard({
       type="button"
       onClick={onClick}
       className={[
-        'block w-full rounded-lg border border-border/70 bg-card text-left text-card-foreground shadow-none transition hover:bg-muted/30',
-        isFirst ? 'rounded-t-md' : 'rounded-t-none',
-        isLast ? 'rounded-b-md' : 'rounded-b-none border-b-0',
+        'block w-full bg-card text-left text-card-foreground shadow-none transition-colors hover:bg-muted/80',
+        cornerClass,
       ].join(' ')}
     >
       <div className="flex items-center justify-between gap-4 p-4">
@@ -361,6 +357,7 @@ export default function CodebasePage() {
   const files = browserData?.files ?? [];
   const breadcrumbs = browserData?.breadcrumbs ?? [{ name: 'Codebase', path: null }];
   const currentLocation = formatCurrentPath(browserData?.currentPath ?? currentPath);
+  const codebaseItemCount = 2 + directories.length + files.length;
 
   return (
     <div className="w-full space-y-6">
@@ -377,10 +374,10 @@ export default function CodebasePage() {
       </header>
 
       {loading ? (
-        <div className="space-y-0">
-          <Skeleton className="h-20 w-full rounded-b-none" />
-          <Skeleton className="h-20 w-full rounded-none" />
-          <Skeleton className="h-20 w-full rounded-t-none" />
+        <div className="space-y-1">
+          {[0, 1, 2].map((index) => (
+            <Skeleton key={index} className={`h-20 w-full ${getCodebaseCardCorners(index, 3)}`} />
+          ))}
         </div>
       ) : error ? (
         <Alert variant="destructive">
@@ -390,7 +387,7 @@ export default function CodebasePage() {
         </Alert>
       ) : selectedFile ? (
         <div className="space-y-4">
-          <Card className="border-border/70">
+          <Card className="rounded-[var(--card-group-radius-outer)] border-0 shadow-none">
             <CardHeader className="flex flex-row items-start justify-between gap-4">
               <div className="space-y-2">
                 <CardTitle className="break-all text-xl">{selectedFile.name}</CardTitle>
@@ -402,7 +399,7 @@ export default function CodebasePage() {
             </CardHeader>
             <CardContent className="space-y-3">
               <div className="text-sm text-muted-foreground">{formatFileSize(selectedFile.size)}</div>
-              <div className="overflow-hidden rounded-lg border bg-muted/20">
+              <div className="overflow-hidden rounded-[var(--card-group-radius-inner)] bg-muted/30">
                 <pre className="overflow-x-auto p-4 text-sm leading-6 text-foreground">{selectedFile.content}</pre>
               </div>
             </CardContent>
@@ -411,19 +408,17 @@ export default function CodebasePage() {
       ) : (
         <div className="space-y-6">
           <section className="space-y-3">
-            <div className="space-y-0">
-              <UploadCard href={uploadHref} isFirst={true} isLast={false} />
+            <div className="space-y-1">
+              <UploadCard href={uploadHref} cornerClass={getCodebaseCardCorners(0, codebaseItemCount)} />
               <NewFolderCard
-                isFirst={false}
-                isLast={directories.length === 0 && files.length === 0}
+                cornerClass={getCodebaseCardCorners(1, codebaseItemCount)}
                 onClick={() => setIsCreateFolderDialogOpen(true)}
               />
               {directories.map((directory, index) => (
                 <DirectoryCard
                   key={directory.path}
                   directory={directory}
-                  isFirst={false}
-                  isLast={files.length === 0 && index === directories.length - 1}
+                  cornerClass={getCodebaseCardCorners(index + 2, codebaseItemCount)}
                   onOpen={navigateToPath}
                 />
               ))}
@@ -431,8 +426,7 @@ export default function CodebasePage() {
                 <FileCard
                   key={file.id}
                   file={file}
-                  isFirst={false}
-                  isLast={index === files.length - 1}
+                  cornerClass={getCodebaseCardCorners(index + 2 + directories.length, codebaseItemCount)}
                   onOpen={navigateToPath}
                   onDelete={handleDelete}
                 />

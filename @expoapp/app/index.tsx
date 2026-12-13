@@ -557,7 +557,6 @@ export default function SiteManagerHome() {
             <View style={[styles.healthDot, siteHealth.running ? styles.healthDotLive : styles.healthDotDown]} />
             <Text style={styles.healthTitle}>{siteHealth.running ? 'Site is running' : 'Site is not running'}</Text>
           </>}
-          <Pressable style={styles.secondaryButton} disabled={siteHealth.loading} onPress={() => { setRefreshing(true); void loadSites().finally(() => setRefreshing(false)); }}><Text style={styles.secondaryButtonText}>Check again</Text></Pressable>
         </View>
       </View>;
     }

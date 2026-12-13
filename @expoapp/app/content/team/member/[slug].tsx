@@ -1,6 +1,6 @@
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { ActivityIndicator, Alert, Image, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, Alert, Image, Pressable, RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import BottomNavigation from '../../../../components/BottomNavigation';
 import useSiteApi from '../../../../hooks/useSiteApi';
@@ -27,6 +27,7 @@ export default function TeamMemberDetailPage() {
   const { loading: apiLoading, error: apiError, request } = useSiteApi();
   const [member, setMember] = useState<Member | null>(null);
   const [loading, setLoading] = useState(true);
+  const [refreshing, setRefreshing] = useState(false);
   const [error, setError] = useState('');
   const [deleting, setDeleting] = useState(false);
   const initials = useMemo(() => (member?.name || '?').trim().slice(0, 1).toUpperCase(), [member?.name]);
@@ -43,6 +44,7 @@ export default function TeamMemberDetailPage() {
       setError(cause instanceof Error ? cause.message : 'Unable to load this member.');
     } finally {
       setLoading(false);
+      setRefreshing(false);
     }
   }, [apiError, apiLoading, request, slug]);
 
@@ -80,7 +82,7 @@ export default function TeamMemberDetailPage() {
       <Pressable accessibilityRole="button" accessibilityLabel="Back to team group" style={styles.backButton} onPress={() => router.back()}><Text style={styles.backGlyph}>‹</Text></Pressable>
       <View style={styles.headerCopy}><Text style={styles.eyebrow}>CONTENT · TEAM MEMBER</Text><Text numberOfLines={1} style={styles.title}>Member profile</Text></View>
     </View>
-    <ScrollView contentContainerStyle={[styles.content, { paddingBottom: 105 + insets.bottom }]}>
+    <ScrollView contentContainerStyle={[styles.content, { paddingBottom: 105 + insets.bottom }]} refreshControl={<RefreshControl refreshing={refreshing} onRefresh={() => { setRefreshing(true); void loadMember(); }} tintColor="#658B4F" />}>
       {loading && <View style={styles.state}><ActivityIndicator color="#658B4F" /><Text style={styles.muted}>Loading member…</Text></View>}
       {!loading && Boolean(error) && <View style={styles.messageCard}><Text style={styles.errorTitle}>Member could not load</Text><Text style={styles.muted}>{error}</Text></View>}
       {!loading && !error && member && <>

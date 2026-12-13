@@ -81,7 +81,7 @@ export default function ActivityPage() {
     <ScrollView contentContainerStyle={[styles.content, { paddingBottom: 105 + insets.bottom }]} refreshControl={<RefreshControl refreshing={refreshing} onRefresh={() => { setRefreshing(true); void loadActivity(); }} tintColor="#658B4F" />}>
       {(loading || fetching) && <View style={styles.state}><ActivityIndicator color="#658B4F" /><Text style={styles.muted}>Loading activity…</Text></View>}
       {!loading && Boolean(error) && <View style={styles.messageCard}><Text style={styles.errorTitle}>Activity unavailable</Text><Text style={styles.muted}>{error}</Text></View>}
-      {!loading && !error && Boolean(loadError) && <View style={styles.messageCard}><Text style={styles.errorTitle}>Activity unavailable</Text><Text style={styles.muted}>{loadError}</Text><Pressable style={styles.retry} onPress={() => { setFetching(true); void loadActivity(); }}><Text style={styles.retryText}>Try again</Text></Pressable></View>}
+      {!loading && !error && Boolean(loadError) && <View style={styles.messageCard}><Text style={styles.errorTitle}>Activity unavailable</Text><Text style={styles.muted}>{loadError}</Text></View>}
       {!loading && !fetching && !error && !loadError && items.length === 0 && <View style={styles.messageCard}><Text style={styles.cardTitle}>No recent activity</Text><Text style={styles.muted}>{emptyMessage}</Text></View>}
       {!loading && !error && !loadError && items.map((item) => <View key={item.id} style={styles.activityRow}>
         <View style={styles.timeline}><View style={styles.dot} /><View style={styles.line} /></View>
@@ -108,8 +108,6 @@ const styles = StyleSheet.create({
   messageCard: { alignItems: 'center', padding: 22, backgroundColor: '#FFFFFF', borderRadius: 18, borderWidth: 1, borderColor: '#E5EAE6' },
   cardTitle: { color: '#173D35', fontSize: 15, fontWeight: '800', marginBottom: 7 },
   errorTitle: { color: '#B91C1C', fontSize: 15, fontWeight: '800', marginBottom: 7 },
-  retry: { backgroundColor: '#658B4F', borderRadius: 12, paddingHorizontal: 15, paddingVertical: 10, marginTop: 12 },
-  retryText: { color: '#FFFFFF', fontSize: 12, fontWeight: '700' },
   activityRow: { flexDirection: 'row', gap: 11 },
   timeline: { width: 13, alignItems: 'center' },
   dot: { width: 9, height: 9, borderRadius: 5, backgroundColor: '#658B4F', marginTop: 18 },

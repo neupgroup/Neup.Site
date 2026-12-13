@@ -1,6 +1,6 @@
 import { useFocusEffect, useLocalSearchParams, useRouter } from 'expo-router';
 import { useCallback, useEffect, useState } from 'react';
-import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, Pressable, RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import BottomNavigation from '../../../../components/BottomNavigation';
 import useSiteApi from '../../../../hooks/useSiteApi';
@@ -18,6 +18,7 @@ export default function TeamGroupDetailPage() {
   const [team, setTeam] = useState<Team | null>(null);
   const [members, setMembers] = useState<Member[]>([]);
   const [loading, setLoading] = useState(true);
+  const [refreshing, setRefreshing] = useState(false);
   const [error, setError] = useState('');
 
   /** Retrieves the requested group and its project-scoped members. */
@@ -36,6 +37,7 @@ export default function TeamGroupDetailPage() {
       setError(cause instanceof Error ? cause.message : 'Unable to load this team.');
     } finally {
       setLoading(false);
+      setRefreshing(false);
     }
   }, [apiError, apiLoading, request, slug]);
 
@@ -48,7 +50,7 @@ export default function TeamGroupDetailPage() {
       <View style={styles.headerCopy}><Text style={styles.eyebrow}>CONTENT · TEAM GROUP</Text><Text numberOfLines={1} style={styles.title}>{team?.name || 'Team details'}</Text></View>
       <View style={styles.countBadge}><Text style={styles.countText}>{members.length}</Text></View>
     </View>
-    <ScrollView contentContainerStyle={[styles.list, { paddingBottom: 105 + insets.bottom }]}>
+    <ScrollView contentContainerStyle={[styles.list, { paddingBottom: 105 + insets.bottom }]} refreshControl={<RefreshControl refreshing={refreshing} onRefresh={() => { setRefreshing(true); void loadGroup(); }} tintColor="#658B4F" />}>
       {loading && <View style={styles.state}><ActivityIndicator color="#658B4F" /><Text style={styles.muted}>Loading team…</Text></View>}
       {!loading && Boolean(error) && <View style={styles.messageCard}><Text style={styles.errorTitle}>Team could not load</Text><Text style={styles.muted}>{error}</Text></View>}
       {!loading && !error && team && <>

@@ -71,10 +71,10 @@ export default async function ManageMemberPage({
       ) : null}
 
       {!members?.length && !teams?.length ? (
-        <div className="grid gap-4">
+        <div className="space-y-3">
           <Link
             href={appendProject('/manage/member/addMember', project)}
-            className="grid gap-4 rounded-lg border border-dashed bg-card px-5 py-4 transition-colors hover:border-primary hover:bg-primary/5 md:grid-cols-[auto_1fr] md:items-center"
+            className="grid gap-4 rounded-[var(--card-group-radius-outer)] bg-card px-4 py-4 text-card-foreground transition-colors hover:bg-muted/80 md:grid-cols-[auto_1fr] md:items-center"
           >
             <div className="flex h-12 w-12 items-center justify-center rounded-full bg-muted">
               <Plus className="h-5 w-5 text-muted-foreground" />
@@ -84,17 +84,17 @@ export default async function ManageMemberPage({
               <div className="text-sm text-muted-foreground">Create the first member for this team surface.</div>
             </div>
           </Link>
-          <div className="rounded-lg border-2 border-dashed p-12 text-center text-muted-foreground">
+          <div className="rounded-[var(--card-group-radius-outer)] bg-card p-4 text-center text-muted-foreground">
             <Users className="mx-auto mb-4 h-12 w-12" />
             <p className="font-medium text-foreground">No employees found.</p>
             <p className="mt-1 text-sm">Create the first member to show employees here.</p>
           </div>
         </div>
       ) : (
-        <div className="grid gap-4">
+        <div className="space-y-3">
           <Link
             href={appendProject('/manage/member/addMember', project)}
-            className="grid gap-4 rounded-lg border border-dashed bg-card px-5 py-4 transition-colors hover:border-primary hover:bg-primary/5 md:grid-cols-[auto_1fr] md:items-center"
+            className="grid gap-4 rounded-[var(--card-group-radius-outer)] bg-card px-4 py-4 text-card-foreground transition-colors hover:bg-muted/80 md:grid-cols-[auto_1fr] md:items-center"
           >
             <div className="flex h-12 w-12 items-center justify-center rounded-full bg-muted">
               <Plus className="h-5 w-5 text-muted-foreground" />

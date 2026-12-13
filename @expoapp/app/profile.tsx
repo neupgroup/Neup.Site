@@ -1,11 +1,12 @@
 import { useAuthSession } from '@neup/auth/AuthSessionProvider';
 import { useRouter } from 'expo-router';
-import { useMemo } from 'react';
+import { useMemo, useState } from 'react';
 import BottomNavigation from '../components/BottomNavigation';
 import {
   Alert,
   Image,
   Pressable,
+  RefreshControl,
   ScrollView,
   StyleSheet,
   Text as NativeText,
@@ -40,6 +41,7 @@ export default function ProfilePage() {
   const insets = useSafeAreaInsets();
   const router = useRouter();
   const { profile, authenticated, loading, expired, error, setToken, retry } = useAuthSession();
+  const [refreshing, setRefreshing] = useState(false);
   const initials = useMemo(() => {
     const name = profile?.displayName || profile?.neupId || 'N';
     return name.split(/\s+/).slice(0, 2).map((part) => Array.from(part)[0] ?? '').join('').toUpperCase();
@@ -65,7 +67,7 @@ export default function ProfilePage() {
         </View>
       </View>
 
-      <ScrollView contentContainerStyle={[styles.content, { paddingBottom: 105 + insets.bottom }]}>
+      <ScrollView contentContainerStyle={[styles.content, { paddingBottom: 105 + insets.bottom }]} refreshControl={<RefreshControl refreshing={refreshing} onRefresh={async () => { setRefreshing(true); try { await retry(); } finally { setRefreshing(false); } }} tintColor={COLORS.primary} />}>
         {loading ? <View style={styles.emptyCard}><Text style={styles.stateCopy}>Loading your account…</Text></View> : authenticated && profile ? <>
           <View style={styles.profileCard}>
             {profile.accountPhoto
@@ -101,7 +103,6 @@ export default function ProfilePage() {
           <View style={styles.guestAvatar}><Text style={styles.avatarText}>?</Text></View>
           <Text style={styles.emptyTitle}>{expired ? 'Your session expired' : 'No account signed in'}</Text>
           <Text style={styles.stateCopy}>{error || 'Sign in with Neup to view your account profile.'}</Text>
-          {error ? <Pressable style={styles.secondaryButton} onPress={() => void retry()}><Text style={styles.secondaryText}>Retry</Text></Pressable> : null}
           <Pressable style={styles.primaryButton} onPress={() => router.push('/auth')}><Text style={styles.primaryText}>Sign in to Neup</Text></Pressable>
         </View>}
       </ScrollView>

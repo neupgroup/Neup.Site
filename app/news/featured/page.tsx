@@ -21,7 +21,7 @@ export default function NewsFeaturedPage() {
           </CardDescription>
         </CardHeader>
         <CardContent>
-           <div className="text-center text-muted-foreground border-2 border-dashed rounded-lg p-12">
+           <div className="rounded-[var(--card-group-radius-outer)] bg-muted/40 p-4 text-center text-muted-foreground">
             <Star className="mx-auto h-12 w-12 text-muted-foreground mb-4" />
             <p>Functionality to manage featured articles is coming soon.</p>
            </div>

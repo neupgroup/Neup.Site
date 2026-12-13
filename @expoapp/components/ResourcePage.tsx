@@ -110,7 +110,7 @@ export default function ResourcePage({ config }: { config: PageConfig }) {
       <Pressable accessibilityRole="button" accessibilityLabel="Go back" onPress={() => router.canGoBack() ? router.back() : router.replace('/content')} style={styles.back}><Text style={styles.backGlyph}>‹</Text></Pressable>
       <View style={styles.headerCopy}><Text style={styles.eyebrow}>{pageConfig.eyebrow ?? 'NEUP · SITE TOOLS'}</Text><Text numberOfLines={1} style={styles.title}>{heading}</Text></View>
     </View>
-    {pageConfig.mode === 'form' || pageConfig.mode === 'settings' ? <ScrollView contentContainerStyle={[styles.formContent, { paddingBottom: 105 + insets.bottom }]}>
+    {pageConfig.mode === 'form' || pageConfig.mode === 'settings' ? <ScrollView contentContainerStyle={[styles.formContent, { paddingBottom: 105 + insets.bottom }]} refreshControl={<RefreshControl refreshing={refreshing} onRefresh={() => { setRefreshing(true); void loadResource(); }} tintColor="#658B4F" />}>
       {(pageConfig.fields ?? []).map((field) => <View key={field.name} style={styles.field}>
         <Text style={styles.label}>{field.label}</Text>
         <TextInput value={values[field.name] ?? ''} onChangeText={(value) => setValues((current) => ({ ...current, [field.name]: value }))} placeholder={field.label} placeholderTextColor="#8A9894" multiline={field.multiline} autoCapitalize="sentences" style={[styles.input, field.multiline && styles.multiline]} />
@@ -119,7 +119,7 @@ export default function ResourcePage({ config }: { config: PageConfig }) {
       <Pressable disabled={saving} onPress={() => void saveRecord()} style={[styles.primaryButton, saving && styles.disabled]}><Text style={styles.primaryText}>{saving ? 'Saving…' : id ? 'Save changes' : 'Create'}</Text></Pressable>
     </ScrollView> : <ScrollView contentContainerStyle={[styles.list, { paddingBottom: 105 + insets.bottom }]} refreshControl={<RefreshControl refreshing={refreshing} onRefresh={() => { setRefreshing(true); void loadResource(); }} tintColor="#658B4F" />}>
       {loading && <View style={styles.state}><ActivityIndicator color="#658B4F" /><Text style={styles.muted}>Loading…</Text></View>}
-      {!loading && Boolean(error) && <View style={styles.message}><Text style={styles.errorTitle}>{pageConfig.title} unavailable</Text><Text style={styles.muted}>{error}</Text><Pressable style={styles.retry} onPress={() => { setLoading(true); void loadResource(); }}><Text style={styles.primaryText}>Try again</Text></Pressable></View>}
+      {!loading && Boolean(error) && <View style={styles.message}><Text style={styles.errorTitle}>{pageConfig.title} unavailable</Text><Text style={styles.muted}>{error}</Text></View>}
       {!loading && !error && (pageConfig.mode === 'list' || pageConfig.mode === 'categories') && pageConfig.createRoute ? <Pressable accessibilityRole="button" accessibilityLabel={`Create ${pageConfig.title}`} onPress={() => router.push(pageConfig.createRoute as never)} style={styles.createCard}>
         <View style={styles.createIcon}><Text style={styles.createIconText}>＋</Text></View>
         <View style={styles.recordCopy}><Text style={styles.createTitle}>{pageConfig.createLabel ?? `Create ${pageConfig.title.toLowerCase()}`}</Text><Text style={styles.recordSummary}>Add a new item to this site.</Text></View>
@@ -167,7 +167,6 @@ const styles = StyleSheet.create({
   emptyTitle: { color: '#173D35', fontSize: 15, fontWeight: '800', marginBottom: 7 },
   errorTitle: { color: '#B91C1C', fontSize: 14, fontWeight: '800', marginBottom: 7 },
   errorText: { color: '#B91C1C', fontSize: 12 },
-  retry: { borderRadius: 12, backgroundColor: '#658B4F', paddingHorizontal: 15, paddingVertical: 10, marginTop: 12 },
   createCard: { minHeight: 76, flexDirection: 'row', alignItems: 'center', gap: 12, padding: 14, backgroundColor: '#FFFFFF', borderWidth: 1, borderColor: '#C9D9C2', borderStyle: 'dashed', borderRadius: 18 },
   createIcon: { width: 42, height: 42, borderRadius: 14, backgroundColor: '#E5EDDF', alignItems: 'center', justifyContent: 'center' },
   createIconText: { color: '#658B4F', fontSize: 23, lineHeight: 26 },

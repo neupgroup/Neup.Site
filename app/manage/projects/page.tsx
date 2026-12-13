@@ -75,20 +75,25 @@ export default async function ManageProjectsPage({
           </CardContent>
         </Card>
       ) : (
-        <section className="space-y-0">
+        <section className="space-y-1" aria-label="Managed projects">
           {managedProjects.map((project, index) => {
             const isFirst = index === 0;
             const isLast = index === managedProjects.length - 1;
+            const isOnlyProject = managedProjects.length === 1;
 
             return (
               <Link
                 key={project.id}
                 href={appendProject(`/manage/projects/${project.id}`, projectIdForContext)}
                 className={[
-                  'block w-full border p-4 transition-colors hover:bg-muted/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2',
-                  isFirst ? 'rounded-t-md' : 'rounded-t-none',
-                  isLast ? 'rounded-b-md' : 'rounded-b-none',
-                  !isLast ? 'border-b-0' : '',
+                  'block w-full bg-card p-4 text-card-foreground transition-colors hover:bg-muted/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2',
+                  isOnlyProject
+                    ? 'rounded-[var(--card-group-radius-outer)]'
+                    : isFirst
+                      ? 'rounded-t-[var(--card-group-radius-outer)] rounded-b-[var(--card-group-radius-inner)]'
+                      : isLast
+                        ? 'rounded-t-[var(--card-group-radius-inner)] rounded-b-[var(--card-group-radius-outer)]'
+                        : 'rounded-[var(--card-group-radius-inner)]',
                 ].join(' ')}
               >
                 <div className="flex items-center justify-between gap-4">

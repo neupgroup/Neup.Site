@@ -1,7 +1,8 @@
 import { useRouter } from 'expo-router';
-import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Pressable, RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import BottomNavigation from '../components/BottomNavigation';
+import { useState } from 'react';
 
 const CONTENT_SECTIONS = [
   { key: 'teams', title: 'Teams', description: 'Create teams and organize members.', icon: '♙' },
@@ -22,6 +23,7 @@ const CONTENT_SECTIONS = [
 export default function ContentPage() {
   const insets = useSafeAreaInsets();
   const router = useRouter();
+  const [refreshing, setRefreshing] = useState(false);
 
   return <View style={[styles.screen, { paddingTop: insets.top }]}>
     <View style={styles.header}>
@@ -29,7 +31,7 @@ export default function ContentPage() {
       <Text style={styles.title}>Content</Text>
       <Text style={styles.subtitle}>Choose a collection to manage for your site.</Text>
     </View>
-    <ScrollView contentContainerStyle={[styles.list, { paddingBottom: 105 + insets.bottom }]}>
+    <ScrollView contentContainerStyle={[styles.list, { paddingBottom: 105 + insets.bottom }]} refreshControl={<RefreshControl refreshing={refreshing} onRefresh={() => { setRefreshing(true); requestAnimationFrame(() => setRefreshing(false)); }} tintColor="#658B4F" />}>
       {CONTENT_SECTIONS.map((section) => <Pressable key={section.key} accessibilityRole="button" onPress={() => {
         if (section.key === 'teams') router.push('/content/team');
         else if (section.key === 'reviews' || section.key === 'news') router.push(`/content/${section.key}` as never);

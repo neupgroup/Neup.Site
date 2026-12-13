@@ -142,7 +142,6 @@ export default function ProjectsPage() {
         {!loading && Boolean(error) && <View style={styles.errorCard}>
           <Text style={styles.errorTitle}>Projects could not load</Text>
           <Text style={styles.stateCopy}>{error}</Text>
-          <Pressable style={styles.secondaryButton} onPress={() => { setLoading(true); void loadProjects(); }}><Text style={styles.secondaryButtonText}>Try again</Text></Pressable>
         </View>}
         {!loading && !error && baseUrl && token && projects.map((project, index) => (
           <Pressable key={project.id || `${project.name}-${index}`} accessibilityRole="button" accessibilityState={{ selected: selectedProject === project.id }} onPress={() => { void selectProject(project.id); }} style={[styles.projectCard, selectedProject === project.id && styles.projectCardSelected]}>

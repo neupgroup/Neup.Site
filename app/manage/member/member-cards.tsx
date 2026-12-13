@@ -56,6 +56,14 @@ function getInitials(name: string) {
     .toUpperCase();
 }
 
+// Return guide-defined corner radii for the card at a position in its team group.
+function getMemberCardCorners(index: number, cardCount: number) {
+  if (cardCount === 1) return 'rounded-[var(--card-group-radius-outer)]';
+  if (index === 0) return 'rounded-t-[var(--card-group-radius-outer)] rounded-b-[var(--card-group-radius-inner)]';
+  if (index === cardCount - 1) return 'rounded-t-[var(--card-group-radius-inner)] rounded-b-[var(--card-group-radius-outer)]';
+  return 'rounded-[var(--card-group-radius-inner)]';
+}
+
 function createMemberGroups(teams: Team[], members: Member[]): MemberGroup[] {
   const sortedTeams = [...teams].sort((first, second) => {
     const firstOrder = first.order ?? Number.MAX_SAFE_INTEGER;
@@ -233,9 +241,11 @@ export function MemberCards({ initialMembers, initialTeams }: MemberCardsProps) 
   };
 
   return (
-    <div className="grid gap-8">
+    <div className="grid gap-3">
       {renderedGroups.map((group) => {
         const isDraggedGroup = dragState?.type === 'group' && dragState.groupId === group.id;
+        const showDropTarget = dragState?.type === 'member' && group.members.length > 0;
+        const groupCardCount = 1 + Math.max(group.members.length, 1) + (showDropTarget ? 1 : 0);
 
         return (
           <section
@@ -275,13 +285,16 @@ export function MemberCards({ initialMembers, initialTeams }: MemberCardsProps) 
             }}
             onDragEnd={resetDragState}
             className={cn(
-              'grid gap-0 transition-[opacity,transform] duration-200',
-              dropGroupId === group.id ? 'rounded-lg outline outline-2 outline-primary/40' : '',
+              'grid gap-1 transition-[opacity,transform] duration-200',
+              dropGroupId === group.id ? 'rounded-[var(--card-group-radius-outer)] outline outline-2 outline-primary/40' : '',
               isDraggedGroup ? 'opacity-40' : '',
               isPending ? 'opacity-70' : '',
             )}
           >
-            <div className="grid gap-4 rounded-t-lg border bg-muted/30 px-5 py-4 md:grid-cols-[auto_1fr_auto] md:items-start">
+            <div className={cn(
+              'grid gap-4 bg-card px-4 py-4 text-card-foreground transition-[border-radius] duration-300 md:grid-cols-[auto_1fr_auto] md:items-start',
+              getMemberCardCorners(0, groupCardCount),
+            )}>
               <GripVertical className="mt-1 h-4 w-4 text-muted-foreground" />
               <div className="min-w-0">
                 <h2 className="font-headline text-lg font-semibold">{group.name}</h2>
@@ -298,11 +311,9 @@ export function MemberCards({ initialMembers, initialTeams }: MemberCardsProps) 
               ) : null}
             </div>
 
-            <div className="grid gap-0">
+            <div className="grid gap-1">
               {group.members.map((member, index) => {
                 const isDraggedMember = dragState?.type === 'member' && dragState.memberId === member.id;
-                const isLast = index === group.members.length - 1;
-
                 return (
                   <article
                     key={member.id}
@@ -358,9 +369,9 @@ export function MemberCards({ initialMembers, initialTeams }: MemberCardsProps) 
                     }}
                     onDragEnd={resetDragState}
                     className={cn(
-                      'grid cursor-pointer gap-4 border-x border-b bg-card px-5 py-4 transition-[opacity,border-color,background-color] duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring active:cursor-grabbing md:grid-cols-[auto_auto_1fr] md:items-center',
-                      isLast ? 'rounded-b-lg' : '',
-                      dropMemberId === member.id ? 'border-primary bg-primary/5' : '',
+                      'grid cursor-pointer gap-4 bg-card px-4 py-4 text-card-foreground transition-[opacity,background-color,border-radius] duration-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring active:cursor-grabbing md:grid-cols-[auto_auto_1fr] md:items-center',
+                      getMemberCardCorners(index + 1, groupCardCount),
+                      dropMemberId === member.id ? 'bg-primary/10 ring-1 ring-inset ring-primary' : '',
                       isDraggedMember ? 'opacity-40' : '',
                     )}
                   >
@@ -377,7 +388,7 @@ export function MemberCards({ initialMembers, initialTeams }: MemberCardsProps) 
                   </article>
                 );
               })}
-              {group.members.length ? (
+              {showDropTarget ? (
                 <div
                   onDragOver={(event) => {
                     event.preventDefault();
@@ -397,11 +408,11 @@ export function MemberCards({ initialMembers, initialTeams }: MemberCardsProps) 
                     event.stopPropagation();
                     handleGroupDrop(group.id);
                   }}
-                  className="rounded-b-lg border-x border-b border-dashed px-5 py-5 text-center text-sm text-muted-foreground"
+                  className="rounded-t-[var(--card-group-radius-inner)] rounded-b-[var(--card-group-radius-outer)] border border-dashed bg-card px-4 py-4 text-center text-sm text-muted-foreground"
                 >
                   Drop member here to add to {group.name}
                 </div>
-              ) : (
+              ) : !group.members.length ? (
                 <div
                   onDragOver={(event) => {
                     event.preventDefault();
@@ -421,7 +432,7 @@ export function MemberCards({ initialMembers, initialTeams }: MemberCardsProps) 
                     event.stopPropagation();
                     handleGroupDrop(group.id);
                   }}
-                  className="grid gap-3 rounded-b-lg border-x border-b bg-card px-5 py-7 text-center text-sm text-muted-foreground"
+                  className="grid gap-3 rounded-t-[var(--card-group-radius-inner)] rounded-b-[var(--card-group-radius-outer)] bg-card px-4 py-5 text-center text-sm text-muted-foreground"
                 >
                   <span className="mx-auto flex h-10 w-10 items-center justify-center rounded-full bg-muted">
                     <Users className="h-5 w-5" />
@@ -429,7 +440,7 @@ export function MemberCards({ initialMembers, initialTeams }: MemberCardsProps) 
                   <span className="font-medium text-foreground">No employees found.</span>
                   <span>Drop a member here to add them to {group.name}.</span>
                 </div>
-              )}
+              ) : null}
             </div>
           </section>
         );

@@ -94,7 +94,7 @@ export default function AnalyticsPage() {
     <ScrollView contentContainerStyle={[styles.content, { paddingBottom: 105 + insets.bottom }]} refreshControl={<RefreshControl refreshing={refreshing} onRefresh={() => { setRefreshing(true); void loadMetrics(); }} tintColor="#658B4F" />}>
       {loading && <View style={styles.state}><ActivityIndicator color="#658B4F" /><Text style={styles.muted}>Loading analytics…</Text></View>}
       {!loading && !authenticated && <View style={styles.messageCard}><Text style={styles.cardTitle}>Sign in to view analytics</Text><Text style={styles.muted}>Project and content totals are available after you sign in to Neup.</Text></View>}
-      {!loading && authenticated && Boolean(error) && <View style={styles.messageCard}><Text style={styles.errorTitle}>Analytics unavailable</Text><Text style={styles.muted}>{error}</Text><Pressable onPress={() => { setLoading(true); void loadMetrics(); }} style={styles.retry}><Text style={styles.retryText}>Try again</Text></Pressable></View>}
+      {!loading && authenticated && Boolean(error) && <View style={styles.messageCard}><Text style={styles.errorTitle}>Analytics unavailable</Text><Text style={styles.muted}>{error}</Text></View>}
       {!loading && authenticated && !error && <View style={styles.grid}>
         {METRIC_CARDS.map((card) => <View key={card.key} style={styles.metricCard}>
           <View style={styles.metricTop}><Text style={styles.metricIcon}>{card.icon}</Text><Text style={styles.metricValue}>{metrics[card.key]}</Text></View>
@@ -124,6 +124,4 @@ const styles = StyleSheet.create({
   messageCard: { alignItems: 'center', padding: 22, backgroundColor: '#FFFFFF', borderRadius: 18, borderWidth: 1, borderColor: '#E5EAE6' },
   cardTitle: { color: '#173D35', fontSize: 15, fontWeight: '800', marginBottom: 7 },
   errorTitle: { color: '#B91C1C', fontSize: 15, fontWeight: '800', marginBottom: 7 },
-  retry: { backgroundColor: '#658B4F', borderRadius: 12, paddingHorizontal: 15, paddingVertical: 10, marginTop: 12 },
-  retryText: { color: '#FFFFFF', fontSize: 12, fontWeight: '700' },
 });

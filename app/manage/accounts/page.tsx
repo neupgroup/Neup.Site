@@ -36,6 +36,14 @@ function getInitials(name: string, fallback: string) {
     .join('') || 'A';
 }
 
+// Return the card guide's outer and inner corners for a directory card.
+function getAccountCardCorners(index: number, cardCount: number) {
+  if (cardCount === 1) return 'rounded-[var(--card-group-radius-outer)]';
+  if (index === 0) return 'rounded-t-[var(--card-group-radius-outer)] rounded-b-[var(--card-group-radius-inner)]';
+  if (index === cardCount - 1) return 'rounded-t-[var(--card-group-radius-inner)] rounded-b-[var(--card-group-radius-outer)]';
+  return 'rounded-[var(--card-group-radius-inner)]';
+}
+
 export default async function ManageAccountsPage() {
   const { accounts, error } = await getPlatformAccounts();
   const platformAccounts = accounts ?? [];
@@ -49,8 +57,8 @@ export default async function ManageAccountsPage() {
         <p className="text-sm text-muted-foreground">Review the account records that currently exist in this platform.</p>
       </header>
 
-      <section className="grid gap-4 md:grid-cols-2">
-        <Card>
+      <section className="grid gap-3 md:grid-cols-2">
+        <Card className="border-0 shadow-none">
           <CardHeader className="flex flex-row items-center justify-between space-y-0">
             <div>
               <CardDescription>Total accounts</CardDescription>
@@ -59,7 +67,7 @@ export default async function ManageAccountsPage() {
             <Users className="h-5 w-5 text-muted-foreground" />
           </CardHeader>
         </Card>
-        <Card>
+        <Card className="border-0 shadow-none">
           <CardHeader className="flex flex-row items-center justify-between space-y-0">
             <div>
               <CardDescription>Total assigned roles</CardDescription>
@@ -71,23 +79,19 @@ export default async function ManageAccountsPage() {
       </section>
 
       {error ? (
-        <Card>
-          <CardContent className="pt-6">
-            <div className="rounded-lg border border-dashed p-12 text-center text-muted-foreground">
+        <Card className="border-0 shadow-none">
+          <CardContent className="p-4 text-center text-muted-foreground">
               <Shield className="mx-auto mb-4 h-12 w-12" />
               <p className="font-medium text-foreground">Could not load accounts.</p>
               <p className="mt-1 text-sm">{error}</p>
-            </div>
           </CardContent>
         </Card>
       ) : !platformAccounts.length ? (
-        <Card>
-          <CardContent className="pt-6">
-            <div className="rounded-lg border border-dashed p-12 text-center text-muted-foreground">
+        <Card className="border-0 shadow-none">
+          <CardContent className="p-4 text-center text-muted-foreground">
               <Users className="mx-auto mb-4 h-12 w-12" />
               <p className="font-medium text-foreground">No accounts found.</p>
               <p className="mt-1 text-sm">No account records have been created in this platform yet.</p>
-            </div>
           </CardContent>
         </Card>
       ) : (
@@ -96,24 +100,19 @@ export default async function ManageAccountsPage() {
             <h2 className="text-lg font-semibold">Account Directory</h2>
             <p className="text-sm text-muted-foreground">Each card represents an account record stored in this platform.</p>
           </div>
-          <div className="space-y-0">
+          <div className="space-y-1">
             {platformAccounts.map((account, index) => {
-              const isFirst = index === 0;
-              const isLast = index === platformAccounts.length - 1;
-
               return (
                 <Link
                   key={account.id}
                   href={`/accounts/${account.id}`}
                   className={[
-                    'block w-full border p-4 transition-colors hover:bg-muted/30 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2',
-                    isFirst ? 'rounded-t-md' : 'rounded-t-none',
-                    isLast ? 'rounded-b-md' : 'rounded-b-none border-b',
-                    !isLast ? 'border-b-0' : '',
+                    'block w-full bg-card p-4 text-card-foreground transition-colors hover:bg-muted/80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2',
+                    getAccountCardCorners(index, platformAccounts.length),
                   ].join(' ')}
                 >
                   <div className="flex items-center gap-4">
-                      <Avatar className="h-12 w-12 rounded-[1.25rem]">
+                    <Avatar className="h-12 w-12 rounded-[var(--radius)]">
                       {account.displayImage ? <AvatarImage src={account.displayImage} alt={account.displayName || account.id} /> : null}
                       <AvatarFallback>{getInitials(account.displayName, account.id)}</AvatarFallback>
                     </Avatar>
